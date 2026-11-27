@@ -41,4 +41,3 @@
 
 - Routes declare staticData.sitemap explicitly.
 - Hide-history defaults on; only stored "0" disables it (all readers).
-- Menu hides Download App inside the installed app (client-side check).

@@ -13,7 +13,6 @@ import { useRegion } from "@/hooks/use-region";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getUnreadMessageCount } from "@/lib/contact.functions";
-import { isInstalledApp } from "@/lib/in-app";
 import { HIDE_HISTORY_CHANGE_EVENT, isHideHistoryEnabled, reopenPrivacyBanner, setHideHistoryEnabled } from "./PrivacyBanner";
 
 
@@ -56,17 +55,15 @@ const TAB_LABEL_KEYS: Record<string, string> = {
   "nav-get-help-girls": "nav.getHelpGirls",
 };
 
-function getTabs(loggedIn: boolean, inApp: boolean): NavItem[] {
+function getTabs(loggedIn: boolean): NavItem[] {
   void loggedIn;
-  return inApp ? BASE_TABS.filter((tab) => tab.to !== "/download") : [...BASE_TABS];
+  return [...BASE_TABS];
 }
 
 export function Navbar() {
   const { user, profile, isAdmin, session } = useAuth();
   const [open, setOpen] = useState(false);
   const [hideHistory, setHideHistory] = useState(false);
-  const [inApp, setInApp] = useState(false);
-  useEffect(() => setInApp(isInstalledApp()), []);
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const { lang, requestedLang, setLang, t, translationUnavailable } = useLanguage();
@@ -102,7 +99,7 @@ export function Navbar() {
   }, []);
 
   const loggedIn = !!user;
-  const tabs = getTabs(loggedIn, inApp);
+  const tabs = getTabs(loggedIn);
 
   useEffect(() => {
     setOpen(false);
