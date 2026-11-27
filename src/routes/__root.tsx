@@ -132,7 +132,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var calc=new URLSearchParams(location.search).get('m')==='calc';if(calc)sessionStorage.removeItem('calc_disguise_unlocked');var on=calc||localStorage.getItem('calc_disguise_enabled')==='1';if(on&&sessionStorage.getItem('calc_disguise_unlocked')!=='1'){var r=document.documentElement;r.classList.add('calc-locked');r.dataset.realTitle=document.title;document.title='Calculator'}}catch(_){}})();`,
+            __html: `(function(){try{var calc=new URLSearchParams(location.search).get('m')==='calc';if(calc)sessionStorage.removeItem('calc_disguise_unlocked');var on=calc||localStorage.getItem('calc_disguise_enabled')==='1';if(on&&sessionStorage.getItem('calc_disguise_unlocked')!=='1'){var r=document.documentElement;r.classList.add('calc-locked');r.dataset.realTitle=document.title;document.title='Calculator';var ms=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<ms.length;i++){var c=ms[i].getAttribute('content');if(c&&c.toLowerCase()!=='#000000'&&!ms[i].dataset.origContent)ms[i].dataset.origContent=c;ms[i].setAttribute('content','#000000')}}}catch(_){}})();`,
           }}
         />
       </head>

@@ -74,8 +74,18 @@ export function CalcGate() {
   useEffect(() => {
     if (!hydrated) return;
     const root = document.documentElement;
+    const restoreThemeColor = () => {
+      document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => {
+        const orig = m.dataset.origContent;
+        if (orig) {
+          m.setAttribute("content", orig);
+          delete m.dataset.origContent;
+        }
+      });
+    };
     if (!(enabled && !unlocked)) {
       root.classList.remove("calc-locked");
+      restoreThemeColor();
       const original = root.dataset.realTitle;
       if (original) {
         document.title = original;
@@ -84,6 +94,13 @@ export function CalcGate() {
       return;
     }
     root.classList.add("calc-locked");
+    document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => {
+      const current = m.getAttribute("content");
+      if (current && current.toLowerCase() !== "#000000" && !m.dataset.origContent) {
+        m.dataset.origContent = current;
+      }
+      m.setAttribute("content", "#000000");
+    });
     const keepTitle = () => {
       if (document.title !== "Calculator") {
         root.dataset.realTitle = document.title;
@@ -141,33 +158,33 @@ export function CalcGate() {
   }
 
   const keys: { label: string; cls: string }[] = [
-    { label: "AC", cls: "bg-white text-black" },
-    { label: "(", cls: "bg-white text-black" },
-    { label: ")", cls: "bg-white text-black" },
-    { label: "÷", cls: "bg-red-600 text-white" },
-    { label: "7", cls: "bg-neutral-900 text-white" },
-    { label: "8", cls: "bg-neutral-900 text-white" },
-    { label: "9", cls: "bg-neutral-900 text-white" },
-    { label: "×", cls: "bg-red-600 text-white" },
-    { label: "4", cls: "bg-neutral-900 text-white" },
-    { label: "5", cls: "bg-neutral-900 text-white" },
-    { label: "6", cls: "bg-neutral-900 text-white" },
-    { label: "-", cls: "bg-red-600 text-white" },
-    { label: "1", cls: "bg-neutral-900 text-white" },
-    { label: "2", cls: "bg-neutral-900 text-white" },
-    { label: "3", cls: "bg-neutral-900 text-white" },
-    { label: "+", cls: "bg-red-600 text-white" },
-    { label: "0", cls: "bg-neutral-900 text-white col-span-2" },
-    { label: ".", cls: "bg-neutral-900 text-white" },
-    { label: "=", cls: "bg-red-600 text-white" },
+    { label: "AC", cls: "bg-calc-shell text-calc-white border border-calc-line" },
+    { label: "(", cls: "bg-calc-shell text-calc-white border border-calc-line" },
+    { label: ")", cls: "bg-calc-shell text-calc-white border border-calc-line" },
+    { label: "÷", cls: "bg-calc-red text-calc-white" },
+    { label: "7", cls: "bg-calc-white text-calc-ink" },
+    { label: "8", cls: "bg-calc-white text-calc-ink" },
+    { label: "9", cls: "bg-calc-white text-calc-ink" },
+    { label: "×", cls: "bg-calc-red text-calc-white" },
+    { label: "4", cls: "bg-calc-white text-calc-ink" },
+    { label: "5", cls: "bg-calc-white text-calc-ink" },
+    { label: "6", cls: "bg-calc-white text-calc-ink" },
+    { label: "-", cls: "bg-calc-red text-calc-white" },
+    { label: "1", cls: "bg-calc-white text-calc-ink" },
+    { label: "2", cls: "bg-calc-white text-calc-ink" },
+    { label: "3", cls: "bg-calc-white text-calc-ink" },
+    { label: "+", cls: "bg-calc-red text-calc-white" },
+    { label: "0", cls: "bg-calc-white text-calc-ink col-span-2" },
+    { label: ".", cls: "bg-calc-white text-calc-ink" },
+    { label: "=", cls: "bg-calc-red text-calc-white" },
   ];
 
   return (
-    <div className="calc-gate fixed inset-0 z-[9999] flex flex-col bg-black text-white">
-      <div className="flex items-center justify-between px-5 pt-6 text-xs text-neutral-500">
+    <div className="calc-gate fixed inset-0 z-[9999] flex flex-col bg-calc-shell text-calc-white">
+      <div className="flex items-center justify-between px-5 pt-6 text-xs text-calc-white/80">
         <span>Calculator</span>
         {mode === "setup" ? (
-          <span className="text-red-500">Set passcode → press =</span>
+          <span className="text-calc-red">Set passcode → press =</span>
         ) : (
           <span>&nbsp;</span>
         )}

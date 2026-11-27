@@ -60,6 +60,13 @@
   --color-emergency: var(--emergency);
   --color-emergency-dark: var(--emergency-dark);
 
+  /* Calculator disguise palette: theme red / black / white only */
+  --color-calc-shell: var(--calc-shell);
+  --color-calc-red: var(--calc-red);
+  --color-calc-white: var(--calc-white);
+  --color-calc-ink: var(--calc-ink);
+  --color-calc-line: var(--calc-line);
+
   /* Font tokens */
   --font-serif: "Cormorant Garamond", "Georgia", "Times New Roman", serif;
   --font-sans: "Figtree", "Inter", system-ui, sans-serif;
@@ -117,6 +124,13 @@
 
   --emergency: #E11D48;
   --emergency-dark: #BE123C;
+
+  /* Calculator disguise palette: theme red / black / white only */
+  --calc-shell: #000000;
+  --calc-red: var(--primary);
+  --calc-white: #FFFFFF;
+  --calc-ink: #000000;
+  --calc-line: rgba(255, 255, 255, 0.45);
 }
 
 @layer base {
@@ -550,7 +564,7 @@ body:has([data-testid="legal-agreement-return"]) .app-content-shell {
 /* Calculator disguise: before unlock, show nothing of the real site. */
 html.calc-locked,
 html.calc-locked body {
-  background: #000;
+  background: var(--calc-shell);
 }
 html.calc-locked .app-content-shell > :not(.calc-gate) {
   visibility: hidden;

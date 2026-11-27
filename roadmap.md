@@ -17,6 +17,11 @@
 - [x] Verify fresh direct-site opening after reset, calculator launch protection, phone layout and signed-in local sign-out; nine regression tests pass, no page errors.
 - [ ] Badge-free Android package and automatic uninstall cleanup: requires native Android project changes; unavailable in this website checkout.
 
+## Calculator disguise palette
+- [x] Restore the calculator to theme red / black / white only: black shell, white number keys with black text, red operator column, black top-row keys with white outlines; gray number keys and gray label removed. Added calc theme tokens (red from the site primary) and a palette regression test.
+- [x] Installed Calculator now launches on black (manifest theme/background #000000) and the browser address/status bar turns black while covered, restoring the site color on unlock. Phone and desktop verified: setup passcode, relock on relaunch, wrong code shows a normal result and stays locked, correct code unlocks; no page errors; 192 tests pass.
+- [ ] Home-screen Calculator icon artwork: unchanged red/white artwork; only redo if the user asks.
+
 ## Videos & Articles
 - [x] Add trusted video and reading links under Resources with existing sharing, phonebook saving and safe external opening.
 - [x] Verify the section and external-opening confirmation on desktop and phone sizes.
