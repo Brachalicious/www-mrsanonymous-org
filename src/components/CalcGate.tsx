@@ -67,7 +67,36 @@ export function CalcGate() {
     };
   }, [refresh]);
 
-  if (!hydrated || !enabled || unlocked) return null;
+  const covering = !hydrated || (enabled && !unlocked);
+
+  // While covered, the page must reveal nothing: no site title in the tab or
+  // recent-apps list, and no site content behind the calculator.
+  useEffect(() => {
+    if (!hydrated) return;
+    const root = document.documentElement;
+    if (!(enabled && !unlocked)) {
+      root.classList.remove("calc-locked");
+      const original = root.dataset.realTitle;
+      if (original) {
+        document.title = original;
+        delete root.dataset.realTitle;
+      }
+      return;
+    }
+    root.classList.add("calc-locked");
+    const keepTitle = () => {
+      if (document.title !== "Calculator") {
+        root.dataset.realTitle = document.title;
+        document.title = "Calculator";
+      }
+    };
+    keepTitle();
+    const observer = new MutationObserver(keepTitle);
+    observer.observe(document.head, { subtree: true, childList: true, characterData: true });
+    return () => observer.disconnect();
+  }, [hydrated, enabled, unlocked]);
+
+  if (!covering || !hydrated) return null;
 
   function press(key: string) {
     if (key === "AC") {
@@ -134,7 +163,7 @@ export function CalcGate() {
   ];
 
   return (
-    <div className="fixed inset-0 z-[9999] flex flex-col bg-black text-white">
+    <div className="calc-gate fixed inset-0 z-[9999] flex flex-col bg-black text-white">
       <div className="flex items-center justify-between px-5 pt-6 text-xs text-neutral-500">
         <span>Calculator</span>
         {mode === "setup" ? (

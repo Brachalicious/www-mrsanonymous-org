@@ -546,3 +546,12 @@ body:has([data-testid="legal-agreement-return"]) .app-content-shell {
 [dir="rtl"] :is(.lucide-arrow-right, .lucide-arrow-left, .lucide-chevron-right, .lucide-chevron-left, .rtl-flip) {
   scale: -1 1;
 }
+
+/* Calculator disguise: before unlock, show nothing of the real site. */
+html.calc-locked,
+html.calc-locked body {
+  background: #000;
+}
+html.calc-locked .app-content-shell > :not(.calc-gate) {
+  visibility: hidden;
+}

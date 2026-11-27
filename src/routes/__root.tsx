@@ -130,6 +130,11 @@ function RootShell({ children }: { children: ReactNode }) {
       <head>
         <base target="_self" />
         <HeadContent />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var calc=new URLSearchParams(location.search).get('m')==='calc';if(calc)sessionStorage.removeItem('calc_disguise_unlocked');var on=calc||localStorage.getItem('calc_disguise_enabled')==='1';if(on&&sessionStorage.getItem('calc_disguise_unlocked')!=='1'){var r=document.documentElement;r.classList.add('calc-locked');r.dataset.realTitle=document.title;document.title='Calculator'}}catch(_){}})();`,
+          }}
+        />
       </head>
       <body>
         <script
