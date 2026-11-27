@@ -40,3 +40,5 @@
 - Cache only successful translations; pause blocked requests and bound waits. Auth readiness precedes optional profile reads. Bound guide requests without replaying writes; disabled queries never imply active loading.
 
 - Routes declare staticData.sitemap explicitly.
+- Hide-history is on by default; only a stored "0" (explicit opt-out) disables it, in every reader including the inline root script.
+- Hide the menu Download App entry inside the installed app (Capacitor/Android WebView/standalone), detected client-side after hydration.

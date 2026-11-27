@@ -218,8 +218,13 @@ function SignupPage() {
           )}
 
           <button data-testid="signup-submit" type="submit" disabled={loading} className="btn-rose w-full">
-            {loading ? "Creating…" : "Create my anonymous account"}
+            {loading ? "Creating your account…" : "Create my anonymous account"}
           </button>
+          {loading && (
+            <p data-testid="signup-progress" role="status" aria-live="polite" className="text-center text-sm text-ink-600">
+              Creating your account — this can take a few seconds. Please don't close this page.
+            </p>
+          )}
 
           <p className="text-[11px] leading-relaxed text-ink-500">
             We store your nickname, a protected password hash, any optional region information, and a random browser registration identifier for account safety. On the next screen you'll set 3

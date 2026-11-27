@@ -9,12 +9,12 @@ export const HIDE_HISTORY_CHANGE_EVENT = "mrsanon:hide-history-change";
 
 export function isHideHistoryEnabled() {
   if (typeof window === "undefined") return false;
-  return window.localStorage.getItem(STORAGE_KEY) === "1";
+  // On by default; only an explicit "0" (the reader turned it off) disables it.
+  return window.localStorage.getItem(STORAGE_KEY) !== "0";
 }
 
 export function setHideHistoryEnabled(next: boolean) {
-  if (next) window.localStorage.setItem(STORAGE_KEY, "1");
-  else window.localStorage.removeItem(STORAGE_KEY);
+  window.localStorage.setItem(STORAGE_KEY, next ? "1" : "0");
   window.dispatchEvent(new CustomEvent(HIDE_HISTORY_CHANGE_EVENT, { detail: next }));
 }
 
@@ -31,7 +31,7 @@ export function PrivacyBanner() {
   const [showLearnMore, setShowLearnMore] = useState(false);
 
   useEffect(() => {
-    setEnabled(window.localStorage.getItem(STORAGE_KEY) === "1");
+    setEnabled(isHideHistoryEnabled());
     setDismissed(window.localStorage.getItem(DISMISS_KEY) === "1");
     setReady(true);
   }, []);
@@ -96,7 +96,7 @@ export function PrivacyBanner() {
   }
 
   function disable() {
-    window.localStorage.removeItem(STORAGE_KEY);
+    window.localStorage.setItem(STORAGE_KEY, "0");
     setEnabled(false);
     window.dispatchEvent(new CustomEvent(HIDE_HISTORY_CHANGE_EVENT, { detail: false }));
   }
@@ -119,10 +119,10 @@ export function PrivacyBanner() {
 
         <p className="flex-1 leading-snug">
           <span className="font-semibold">{enabled ? "Privacy mode is on" : "Hide your history"}</span>
-          <span className="ml-1 hidden text-white/70 sm:inline">
+          <span className="ml-1 text-white/70">
             {enabled
-              ? "— pages you open here won't be added to your browser history."
-              : "— pages you open here won't be added to your browser history."}
+              ? "— on by default: pages you open here replace each other, so the Back button won't show where you've been."
+              : "— turn on so pages you open here won't pile up behind your Back button."}
           </span>
         </p>
 
