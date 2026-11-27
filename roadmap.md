@@ -49,4 +49,4 @@
 - [x] Keep the US-only National Domestic Violence Hotline box to the US.
 
 ## Calculator appearance confirmation
-- [x] Match the home-screen calculator artwork to red, black and white and make both installation manifests launch on black; phone-sized preview confirms Calculator title and icon loading. Native Google Play artwork and splash require an Android app update; site changes remain unpublished.
+- [x] Match the home-screen calculator artwork to smooth red, black and white and make both installation manifests launch on black; phone-sized preview confirms Calculator title and icon loading. Native Google Play artwork and splash require an Android app update; site changes remain unpublished.
