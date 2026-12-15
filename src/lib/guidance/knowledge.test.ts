@@ -7,11 +7,48 @@ describe("built-in guidance answers", () => {
     for (const question of ["how do i text 911", "hes coming and im trapped", "my friend is being abused", "i want to die", "i was raped"]) {
       const answer = answerGuidanceForCountry(question, "IL");
       assert.doesNotMatch(answer, /call 911|text 911/i);
-      assert.match(answer, /selected country|country selector/);
+      assert.match(answer, /Israel|selected country|country selector/);
     }
   });
   test("US guidance keeps 911 as its emergency destination", () => {
     assert.match(answerGuidanceForCountry("hes coming and im trapped", "US"), /Call 911/);
+  });
+  test("Israel community answers contain Israeli services instead of a mixed US list", () => {
+    const answer = answerGuidanceForCountry("i need help from my own community", "IL");
+    assert.match(answer, /Shalva/);
+    assert.match(answer, /118/);
+    assert.match(answer, /1-800-292-333/);
+    assert.doesNotMatch(answer, /Sanctuary for Families|Asiyah|Amanah|1-800-799-SAFE|National Domestic Violence Hotline/);
+  });
+  test("Israel danger answers give police and ambulance numbers without US crisis lines", () => {
+    const answer = answerGuidanceForCountry("hes coming and im trapped", "IL");
+    assert.match(answer, /100/);
+    assert.match(answer, /101/);
+    assert.doesNotMatch(answer, /911|988|866-488-7386/);
+  });
+  test("Israel suicidal answers use ERAN and immediate local help", () => {
+    const answer = answerGuidanceForCountry("i want to die", "IL");
+    assert.match(answer, /ERAN/);
+    assert.match(answer, /1201/);
+    assert.match(answer, /100 or 101/);
+    assert.doesNotMatch(answer, /988|741741|911|Trevor/);
+  });
+  test("Israel shelter answers provide real local referral options", () => {
+    const answer = answerGuidanceForCountry("i need a shelter", "IL");
+    assert.match(answer, /118/);
+    assert.match(answer, /WIZO/);
+    assert.match(answer, /No2Violence/);
+    assert.doesNotMatch(answer, /Salvation Army|Rachel's Place|1-800-799-SAFE/);
+  });
+  test("an explicitly requested country overrides the selected Israel country", () => {
+    const answer = answerGuidanceForCountry("domestic violence help in Canada", "IL");
+    assert.match(answer, /ShelterSafe/);
+    assert.doesNotMatch(answer, /WIZO|ERAN/);
+  });
+  test("ordinary app answers do not get an irrelevant country disclaimer", () => {
+    const answer = answerGuidanceForCountry("how do I use quick exit", "IL");
+    assert.match(answer, /ESC/);
+    assert.doesNotMatch(answer, /Confirm the country|US services/);
   });
   test("safety plan question names the safety plan page and its export options", () => {
     const answer = answerGuidanceQuestion("where is my safety plan and can I download it");

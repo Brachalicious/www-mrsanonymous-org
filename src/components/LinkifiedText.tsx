@@ -15,7 +15,7 @@ export function LinkifiedText({
   linkClassName?: string;
 }) {
   const parts = splitTextLinks(text);
-  const linkClass = linkClassName ?? "inline break-all font-semibold text-rose-700 underline";
+  const linkClass = linkClassName ?? "inline break-words font-semibold text-rose-700 underline";
   return (
     <>
       {parts.map((part, index) =>

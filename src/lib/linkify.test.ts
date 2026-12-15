@@ -2,6 +2,21 @@ import { test } from "node:test";
 import { strict as assert } from "node:assert";
 import { splitTextLinks } from "./linkify";
 
+test("labeled web links show the resource name instead of the address", () => {
+  const parts = splitTextLinks(
+    "Read the [Israel survivor guide](https://hjweinbergfoundation.org/enews/supporting-survivors-of-domestic-violence-and-sexual-assault-in-israel/).",
+  );
+  assert.deepEqual(parts, [
+    { type: "text", value: "Read the " },
+    {
+      type: "link",
+      value: "Israel survivor guide",
+      href: "https://hjweinbergfoundation.org/enews/supporting-survivors-of-domestic-violence-and-sexual-assault-in-israel/",
+    },
+    { type: "text", value: "." },
+  ]);
+});
+
 test("https URLs become links with their own href", () => {
   const parts = splitTextLinks("In Canada, ShelterSafe (https://sheltersafe.ca/) can help.");
   assert.deepEqual(parts, [

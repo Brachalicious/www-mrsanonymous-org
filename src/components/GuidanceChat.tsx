@@ -119,8 +119,8 @@ export function GuidanceChat({
                     text={message.text}
                     linkClassName={
                       message.role === "user"
-                        ? "inline break-all font-semibold text-rose-200 underline"
-                        : "inline break-all font-semibold text-rose-700 underline"
+                        ? "inline break-words font-semibold text-rose-200 underline"
+                        : "inline break-words font-semibold text-rose-700 underline"
                     }
                   />
                 </p>

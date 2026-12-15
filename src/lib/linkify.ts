@@ -1,5 +1,9 @@
 export type TextPart = { type: "text" | "link" | "tel"; value: string; href?: string };
 
+// A guide answer can use [Resource name](https://...) so readers see a clear
+// label instead of a long web address. Only explicit https URLs are supported.
+const MARKDOWN_LINK_PATTERN = /\[([^\]\n]+)\]\((https:\/\/[^\s)]+)\)/g;
+
 // Matches http(s) URLs, www. URLs, and bare domains (optionally with a path)
 // such as ujafedny.org/domestic-violence-resources.
 const URL_PATTERN =
@@ -30,7 +34,14 @@ export function splitTextLinks(text: string): TextPart[] {
   let last = 0;
 
   // Collect URL matches first so phone matching never fires inside a URL.
-  const urls: { start: number; end: number; value: string }[] = [];
+  const urls: { start: number; end: number; value: string; href?: string }[] = [];
+  for (const match of text.matchAll(MARKDOWN_LINK_PATTERN)) {
+    const label = match[1];
+    const href = match[2];
+    if (label && href) {
+      urls.push({ start: match.index, end: match.index + match[0].length, value: label, href });
+    }
+  }
   for (const match of text.matchAll(URL_PATTERN)) {
     let value = match[0];
     let end = match.index + value.length;
@@ -39,7 +50,8 @@ export function splitTextLinks(text: string): TextPart[] {
       value = value.slice(0, value.length - trailing[0].length);
       end -= trailing[0].length;
     }
-    if (value) urls.push({ start: match.index, end, value });
+    const overlapsLabeledLink = urls.some((url) => match.index < url.end && end > url.start);
+    if (value && !overlapsLabeledLink) urls.push({ start: match.index, end, value });
   }
 
   const excluded = [...urls];
@@ -69,7 +81,7 @@ export function splitTextLinks(text: string): TextPart[] {
       parts.push({
         type: "link",
         value: hit.value,
-        href: /^https?:\/\//i.test(hit.value) ? hit.value : `https://${hit.value}`,
+        href: hit.href ?? (/^https?:\/\//i.test(hit.value) ? hit.value : `https://${hit.value}`),
       });
     } else {
       parts.push({

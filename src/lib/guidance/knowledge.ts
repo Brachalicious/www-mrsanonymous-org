@@ -7,7 +7,31 @@ export interface GuidanceTopic {
   answer: string;
 }
 
+const ISRAEL_SUPPORT_ANSWER =
+  "Yes — there is local support in Israel, and you can choose what kind of help feels safest.\n\n" +
+  "- Ministry of Welfare and Social Affairs: call 118 for the 24/7 social-services hotline, including domestic violence support.\n" +
+  "- WIZO Domestic Violence Hotline: call 1-800-220-000 for free, confidential, 24/7 support.\n" +
+  "- L.A. Women: call 1202 in Hebrew or 1203 in Arabic for 24/7 sexual-assault crisis support.\n" +
+  "- ERAN: call 1201 for 24/7 emotional crisis and suicide-prevention support.\n" +
+  "- [Weinberg Foundation’s Israel survivor guide](https://hjweinbergfoundation.org/enews/supporting-survivors-of-domestic-violence-and-sexual-assault-in-israel/): an overview of shelters, hotlines and crisis centers across Israel.\n\n" +
+  "If you are in immediate danger, call Israel Police on 100 or Magen David Adom on 101. You can also open Resources with Israel selected for youth, LGBTQ+ and community-specific support.";
+
 const COUNTRY_SUPPORT_TOPICS: GuidanceTopic[] = [
+  {
+    id: "country_support_il",
+    keywords: [
+      "israel",
+      "israeli",
+      "help in israel",
+      "support in israel",
+      "domestic violence in israel",
+      "shelter in israel",
+      "shelters in israel",
+      "financial help in israel",
+      "jewish help in israel",
+    ],
+    answer: ISRAEL_SUPPORT_ANSWER,
+  },
   {
     "id": "country_support_ca",
     "keywords": [
@@ -896,6 +920,41 @@ const IMMEDIATE_DANGER_PHRASES = [
 const DANGER_ANSWER =
   "If you are in danger right now, put this chat down and get help:\n\n- Tap the Help Hand Signal button at the bottom of the page, then Text 911. Your written address goes at the top of that message.\n- Call 911.\n- The Trevor Project: call 866-488-7386, text 678678, or chat at chat.trvr.org\n- 988 Suicide and Crisis Lifeline: call or text 988.\n\nIf you need this screen gone fast, press ESC or tap ✕ Quick Exit.";
 
+const ISRAEL_TOPIC_ANSWERS: Record<string, string> = {
+  country_support_il: ISRAEL_SUPPORT_ANSWER,
+  resources:
+    "For Israel, start with these local options rather than US hotlines:\n\n- Domestic violence and social services: Ministry of Welfare on 118, 24/7.\n- WIZO Domestic Violence Hotline: 1-800-220-000, free and confidential, 24/7.\n- Sexual-assault crisis support: L.A. Women on 1202 (Hebrew) or 1203 (Arabic), 24/7.\n- Emotional crisis or suicide prevention: ERAN on 1201, 24/7.\n- [ELEM](https://www.elem.org.il/en/): support and outreach for young people in crisis.\n- [IGY](https://igy.org.il/en/): LGBTQ+ youth support.\n\nOpen Resources and keep Israel selected for the full local list. If you are in immediate danger, call 100 for police or 101 for an ambulance.",
+  community_faith_support:
+    "In Israel, you can find support that understands religious and community concerns:\n\n- [Shalva](https://shalvacares.org/): support for abuse survivors in the Orthodox Jewish community.\n- No2Violence / Bat Melech: call 1-800-292-333 for shelter and support for religious women.\n- WIZO Domestic Violence Hotline: call 1-800-220-000, free and confidential, 24/7.\n- Ministry of Welfare and Social Affairs: call 118 for local social-services and domestic violence support.\n- [Weinberg Foundation’s Israel survivor guide](https://hjweinbergfoundation.org/enews/supporting-survivors-of-domestic-violence-and-sexual-assault-in-israel/): a wider directory of Israeli shelters, hotlines and crisis centers.\n\nYou do not have to involve a rabbi, family member or community leader if that does not feel safe. These outside services have their own confidentiality policies; ask before sharing identifying details.",
+  shelter_housing:
+    "If you need somewhere safe in Israel, you can ask about emergency shelter and longer-term housing without committing to leave before you are ready.\n\n- Ministry of Welfare: call 118, 24/7, for domestic violence and social-services support.\n- WIZO: call 1-800-220-000 for confidential domestic violence support and shelter referrals.\n- No2Violence / Bat Melech: call 1-800-292-333 for shelter and support for religious women.\n- [Weinberg Foundation’s Israel survivor guide](https://hjweinbergfoundation.org/enews/supporting-survivors-of-domestic-violence-and-sexual-assault-in-israel/) lists additional shelters and crisis centers.\n\nIf leaving now would increase the danger, call 100 when it is safe to do so. My Safety Plan can help you think through documents, medication, keys, money, children and a safe destination. Only pack or leave when it is safe for you.",
+  suicidal:
+    "I am really glad you told me. You matter, and you deserve immediate, human support.\n\nIn Israel, call ERAN on 1201 for 24/7 emotional crisis and suicide-prevention support. If you might hurt yourself now, call 100 or 101, or go to the nearest emergency room. If you can, move away from anything you could use to hurt yourself and ask someone you trust to stay with you or come to you.\n\nYou do not have to explain everything perfectly. You can start with: ‘I am thinking about hurting myself and I need help staying safe right now.’",
+  sexual_assault:
+    "I am so sorry. What happened was not your fault, and you did not deserve it.\n\nIn Israel, L.A. Women provides 24/7 sexual-assault crisis support: call 1202 in Hebrew or 1203 in Arabic. If you are hurt or in danger now, call 100 for police or 101 for an ambulance. The Ministry of Welfare hotline is 118.\n\nMedical care is your choice. If you may want forensic evidence, avoiding washing or changing clothes can help preserve it, but you can still seek care and support if you already have. When and whether to report, document or share anything remains your choice.",
+  financial_help:
+    "Money control can be financial abuse, and needing help does not mean you have failed. Israel-specific grants and eligibility vary, so the app should not promise cash that may not be available.\n\n- Call the Ministry of Welfare on 118 to ask about social-services support, emergency housing and referrals.\n- WIZO (1-800-220-000) and No2Violence / Bat Melech (1-800-292-333) can discuss domestic violence support and practical options.\n- [Against Economic Abuse’s global directory](https://www.againsteconomicabuse.org/global-directory-of-services/) lists specialist economic-abuse services by region.\n\nIf a partner monitors your money or phone, avoid financial changes that could put you at risk. My Safety Plan can help you prepare privately; the app itself does not award grants or compensation.",
+  legal_help:
+    "For Israel, call the Ministry of Welfare on 118 to ask for local domestic violence advocacy and referrals to legal support. WIZO (1-800-220-000) may also help you identify appropriate services.\n\nPrivate Journal can keep dated incident reports, images and recordings private until you choose to share them. Saving something does not send it to police or a lawyer. Laws and protective-order options vary, so confirm your choices with a qualified Israeli legal advocate.",
+  child_abuse:
+    "If a child is in immediate danger in Israel, call 100. For child-welfare and family social-services support, call the Ministry of Welfare on 118, 24/7.\n\n[ELEM](https://www.elem.org.il/en/) supports young people in crisis. You can ask what information is required before sharing names, addresses or other identifying details.",
+  teen_dating:
+    "A boyfriend or girlfriend who controls your phone, friends, money or body is showing abuse, not love. It is not your fault.\n\nIn Israel, [ELEM](https://www.elem.org.il/en/) offers support and outreach for young people in crisis, and ERAN is available on 1201, 24/7. If you are in immediate danger, call 100. You can also call 118 for domestic violence and social-services support.",
+  lgbtq_support:
+    "You deserve support exactly as you are. In Israel, [IGY](https://igy.org.il/en/) provides LGBTQ+ youth support. ERAN offers 24/7 emotional crisis support on 1201.\n\nIf someone is hurting or threatening you now, call 100. You can also call 118 for local social-services support.",
+  refer_resources:
+    "For someone in Israel, offer support without pressuring them to act before they are ready.\n\n- Ministry of Welfare: 118 for domestic violence and social-services support, 24/7.\n- WIZO Domestic Violence Hotline: 1-800-220-000, free and confidential, 24/7.\n- Sexual-assault support: 1202 (Hebrew) or 1203 (Arabic).\n- Emotional crisis support: ERAN on 1201.\n\nIf there is immediate danger, call 100 or 101. Keep Resources set to Israel for more local services.",
+  emergency_text:
+    "Tap the Help Hand Signal button at the bottom of the page and check that Israel is selected. The panel shows 100 for police, 101 for an ambulance and 102 for fire and rescue.\n\nText-to-police is not a general public emergency service in Israel; the app explains the accessibility-only option and shows the number to call instead. Always check the written address and add an apartment, room or floor before choosing any call or message option.",
+};
+
+const ISRAEL_DANGER_ANSWER =
+  "If you are in danger right now in Israel, put this chat down and get help:\n\n- Call Israel Police on 100.\n- Call Magen David Adom on 101 for medical help.\n- Move to a safer place or toward other people only if you can do so safely.\n\nIf you need this screen gone fast, press ESC or tap ✕ Quick Exit. Quick Exit does not erase earlier device or browser history.";
+
+const ISRAEL_EMPATHY_ANSWER =
+  "Thank you for telling me. What you are feeling is real, and you do not have to go through it alone.\n\n" +
+  "In Israel, you can call ERAN on 1201 for 24/7 emotional crisis support. If you may hurt yourself or are in immediate danger, call 100 or 101 now, or go to the nearest emergency room. If speaking is not safe, choose a safer moment or a trusted person who can help you make the call.\n\nYou can also call the Ministry of Welfare on 118 for domestic violence and social-services support.";
+
 const FALLBACK_ANSWER =
   "I am here with you, but I did not quite understand that one. Could you say it another way?\n\nTry asking about: my saved notes, my safety plan, texting 911, THE BOARD, quick exit, the calculator disguise, or deleting my account.\n\nIf you need a person, use the Contact page for app support. If you are in danger, tap the Help Hand Signal button at the bottom of the page and Text 911.";
 
@@ -1008,17 +1067,48 @@ export function matchGuidanceTopic(text: string): GuidanceTopic | null {
   return bestScore > 0 ? best : null;
 }
 
-export function answerGuidanceForCountry(text: string, country?: string | null): string {
-  const answer = answerGuidanceQuestion(text);
-  if (country === "US") return answer;
-  return answer
+function localizeNonUsAnswer(answer: string): string {
+  const localized = answer
     .replace(/There you can call 911, or Text 911\./g, "Choose the country you are in; the panel shows its emergency call number and only offers texting where supported.")
     .replace(/Text 911/g, "use the emergency panel's supported text option")
     .replace(/texting 911|text 911/g, "contacting emergency services")
     .replace(/call 911/gi, "call the emergency number shown for your selected country")
     .replace(/911 text/g, "supported emergency text")
-    .replace(/visible to 911/g, "visible to emergency services")
-    .concat("\n\nConfirm the country you are in using the country selector at the top of the page. Resource numbers mentioned for the United States are US services; choose your country on Resources for local help.");
+    .replace(/visible to 911/g, "visible to emergency services");
+
+  // Do not attach an irrelevant country lecture to ordinary app-navigation
+  // answers. Add it only where US emergency or resource details remain.
+  const hasUsServiceDetails = /911|National Domestic Violence Hotline|National Sexual Assault Hotline|Trevor Project|988 Suicide|Crisis Text Line|United States|US services/i.test(answer);
+  return hasUsServiceDetails
+    ? localized.concat("\n\nConfirm the country you are in using the country selector at the top of the page. Resource numbers mentioned for the United States are US services; choose your country on Resources for local help.")
+    : localized;
+}
+
+export function answerGuidanceForCountry(text: string, country?: string | null): string {
+  const code = country?.trim().toUpperCase();
+  if (code === "US") return answerGuidanceQuestion(text);
+
+  if (code === "IL") {
+    const normalized = normalizeGuidanceText(text);
+    if (isImmediateDanger(normalized)) return ISRAEL_DANGER_ANSWER;
+
+    const topic = matchGuidanceTopic(text);
+    // An explicitly named country wins over the country selected on the device.
+    if (topic?.id.startsWith("country_support_") && topic.id !== "country_support_il") {
+      return topic.answer;
+    }
+
+    const localAnswer = topic ? ISRAEL_TOPIC_ANSWERS[topic.id] : undefined;
+    if (localAnswer) {
+      const distressed = isDistressed(normalized);
+      return distressed && topic?.id !== "suicidal" && topic?.id !== "sexual_assault"
+        ? EMPATHY_PREFIX + localAnswer
+        : localAnswer;
+    }
+    if (!topic && isDistressed(normalized)) return ISRAEL_EMPATHY_ANSWER;
+  }
+
+  return localizeNonUsAnswer(answerGuidanceQuestion(text));
 }
 
 export function answerGuidanceQuestion(text: string): string {
