@@ -1,5 +1,9 @@
 # Roadmap — pre-production full test
 
+## Evidence files and folders
+- [x] Journal: evidence folders, add files or a whole folder (device file menu incl. Drive/iCloud), send one file or a whole folder out via share menu or download/zip, move, rename, delete. Phone check as a temporary test user: add, send, zip, move, reload, delete; test files cleaned up.
+- [ ] Android Play app: confirm file picking and sending/downloading work inside the WebView (needs native file-chooser and download handling); awaiting user's choice on Drive connection method.
+
 ## Guide answer quality
 - [x] Replace mixed US/Israel answers with Israel-specific crisis, danger, shelter, financial, legal, youth, LGBTQ+ and faith-community guidance when Israel is selected; preserve explicitly requested other countries. Show labeled resource links instead of long raw addresses, with safe external-opening confirmation unchanged. All 199 tests and typecheck pass; phone/desktop chat checks confirmed local answers, clean labels and safe-link confirmation with no page errors. Await user examples for any remaining weak answers.
 

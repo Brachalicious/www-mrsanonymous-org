@@ -13,6 +13,8 @@ import {
   printReport,
 } from "@/lib/incident-report";
 import { IncidentMedia } from "@/components/IncidentMedia";
+import { EvidenceFiles } from "@/components/EvidenceFiles";
+import { cleanFolderName } from "@/lib/evidence-files";
 import { applyNameVisibility } from "@/lib/redact";
 import {
   createJournalEntry,
@@ -63,7 +65,7 @@ const WOMEN_FIELDS: Field[] = [
   { key: "reported", label: "Was it reported anywhere? (police, doctor, friend)", type: "text" },
 ];
 
-type Attachment = { path: string; name: string; type: string; size: number };
+type Attachment = { path: string; name: string; type: string; size: number; folder?: string };
 type Entry = {
   id: string;
   audience: string;
@@ -92,6 +94,7 @@ export function PrivateJournal() {
   const draft = useNoteDraft(user?.id, "incident-journal", { form: emptyFor(fields), selectedChats: [] as string[] });
   const { form, selectedChats } = draft.value;
   const [pendingFiles, setPendingFiles] = useState<File[]>([]);
+  const [pendingFolder, setPendingFolder] = useState("");
   const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [recording, setRecording] = useState(false);
@@ -291,9 +294,16 @@ export function PrivateJournal() {
     setStatus("Saving…");
     try {
       const attachments: Attachment[] = [];
+      const folder = cleanFolderName(pendingFolder);
       for (const f of pendingFiles) {
         const path = await uploadOne(f, f.name, f.type || "application/octet-stream");
-        attachments.push({ path, name: f.name, type: f.type || "", size: f.size });
+        attachments.push({
+          path,
+          name: f.name,
+          type: f.type || "",
+          size: f.size,
+          ...(folder ? { folder } : {}),
+        });
       }
       let audioPath: string | null = null;
       if (audioBlob) audioPath = await uploadOne(audioBlob, "recording.webm", "audio/webm");
@@ -322,6 +332,7 @@ export function PrivateJournal() {
 
       draft.clear();
       setPendingFiles([]);
+      setPendingFolder("");
       setAudioBlob(null);
       setAudioUrl(null);
       setSavedSummary(summary);
@@ -433,7 +444,10 @@ export function PrivateJournal() {
         <div className="mt-6 grid gap-4 md:grid-cols-2">
           <div className="rounded-xl border border-dashed border-ink-300 p-4">
             <h3 className="text-sm font-semibold text-ink-900">📎 Photos & files</h3>
-            <p className="mt-1 text-xs text-ink-500">Screenshots, medical records, texts. Max 25MB each.</p>
+            <p className="mt-1 text-xs text-ink-500">
+              Screenshots, medical records, texts. Max 25MB each. Add files also lets you pick from
+              Google Drive, iCloud or other cloud storage set up on this device.
+            </p>
             <input
               ref={fileInputRef}
               type="file"
@@ -459,6 +473,21 @@ export function PrivateJournal() {
                   </li>
                 ))}
               </ul>
+            )}
+            {pendingFiles.length > 0 && (
+              <div className="mt-3">
+                <label htmlFor="journal-files-folder" className="text-xs font-semibold text-ink-700">
+                  Evidence folder (optional)
+                </label>
+                <input
+                  id="journal-files-folder"
+                  value={pendingFolder}
+                  maxLength={60}
+                  onChange={(e) => setPendingFolder(e.target.value)}
+                  placeholder="e.g. Court, Medical, Messages"
+                  className="mt-1 w-full rounded-lg border border-ink-300 bg-cream-50 px-3 py-1.5 text-xs text-ink-900"
+                />
+              </div>
             )}
           </div>
 
@@ -594,6 +623,8 @@ export function PrivateJournal() {
           </p>
         </div>
       </div>
+
+      <EvidenceFiles userId={user.id} audience={audience} entries={entries} onChanged={refresh} />
 
       {showEntries && (
         <div className="space-y-4">

@@ -26,7 +26,7 @@
 - Board text screening runs in database write triggers, hides flags for human review, and never calls the AI gateway; private unshared content is not screened. Admin approval records exact-text hashes atomically with report resolution, so edited text is screened again without granting writers approval access.
 - App support acknowledgments are generated atomically by database triggers with null authors; contact ownership is derived from a verified bearer token, never caller-supplied IDs.
 - The public installation page bypasses the terms overlay but not the calculator lock; installation never requires an account.
-- Assign immutable sequential account numbers through profile lifecycle triggers in a separate admin-only RLS table; admin-verified account, board, and support fetchers read references with the caller's RLS client, keeping identifiers out of public and owner profile responses. Delete references with profiles without resetting the sequence.
+- Immutable sequential account numbers come from profile lifecycle triggers in a separate admin-only RLS table, read only by admin-verified fetchers through the caller's RLS client; delete with profiles, never reset the sequence.
 - Recover unfinished note text from owner/editor-scoped sessionStorage after hydration; write on input, clear on successful save, sign-out and Quick Exit, and never silently autosave private drafts to localStorage or Cloud.
 - Board browsing filters only already-visible stories by existing topic tags and sorts by shared_at (creation fallback for legacy records); keep these browser-safe rules independent of page pinning and moderation.
 - Country-specific guidance requires support intent or an exact country/organization query and ranks above generic resources, so unrelated geography questions do not receive survivor advice.
@@ -37,7 +37,8 @@
 - Resources and emergency selectors share the stored country; new guide answers apply that country without rewriting previously saved conversations, and safety-plan export labels must not assume a US destination.
 - Device reset requires explicit confirmation, local auth sign-out and app-scoped storage clearing before reloading a clean URL; never infer uninstall or delete Cloud accounts automatically, since browser shortcuts share origin data and uninstall is not observable.
 - Resolve ambiguous safety interface phrases through the browser-safe contextual dictionary before automatic translation, so isolated words do not become financial terms.
-- Cache only successful translations; pause blocked requests and bound waits. Auth readiness precedes optional profile reads. Bound guide requests without replaying writes; disabled queries never imply active loading.
+- Cache only successful translations; pause blocked requests. Auth readiness precedes optional profile reads. Bound guide waits without replaying writes.
 
 - Routes declare staticData.sitemap explicitly.
 - Hide-history defaults on; only stored "0" disables it (all readers).
+- Evidence folders are a `folder` name on journal attachment records; cloud import/export uses the device file picker and share menu, never account linking.
