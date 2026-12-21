@@ -8,13 +8,16 @@ const SS_UNLOCKED = "calc_disguise_unlocked";
 // Public helpers so other screens (e.g. /download) can toggle the gate.
 export function isDisguiseEnabled() {
   if (typeof window === "undefined") return false;
-  return window.localStorage.getItem(LS_ENABLED) === "1";
+  try {
+    return document.documentElement.dataset.calcLaunch === "1" || window.localStorage.getItem(LS_ENABLED) === "1";
+  } catch { return true; }
 }
 export function setDisguiseEnabled(on: boolean) {
   if (typeof window === "undefined") return;
   if (on) {
     window.localStorage.setItem(LS_ENABLED, "1");
   } else {
+    delete document.documentElement.dataset.calcLaunch;
     window.localStorage.removeItem(LS_ENABLED);
     window.localStorage.removeItem(LS_PASSCODE);
     window.sessionStorage.removeItem(SS_UNLOCKED);
@@ -26,7 +29,7 @@ export function setDisguiseEnabled(on: boolean) {
 export function isDisguiseLocked() {
   if (typeof window === "undefined") return false;
   if (!isDisguiseEnabled()) return false;
-  return window.sessionStorage.getItem(SS_UNLOCKED) !== "1";
+  try { return window.sessionStorage.getItem(SS_UNLOCKED) !== "1"; } catch { return true; }
 }
 
 
@@ -44,17 +47,20 @@ export function CalcGate() {
   const refresh = useCallback(() => {
     const on = isDisguiseEnabled();
     setEnabled(on);
-    setUnlocked(window.sessionStorage.getItem(SS_UNLOCKED) === "1");
-    setMode(on && !window.localStorage.getItem(LS_PASSCODE) ? "setup" : "locked");
+    try {
+      setUnlocked(window.sessionStorage.getItem(SS_UNLOCKED) === "1");
+      setMode(on && !window.localStorage.getItem(LS_PASSCODE) ? "setup" : "locked");
+    } catch { setUnlocked(false); setMode("locked"); }
     setSequence("");
     setDisplay("0");
   }, []);
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("m") === "calc") {
-      window.localStorage.setItem(LS_ENABLED, "1");
+      try { window.localStorage.setItem(LS_ENABLED, "1");
       // An installed Calculator launch always starts covered, even in a reused session.
       window.sessionStorage.removeItem(SS_UNLOCKED);
+      } catch { /* The document-head guard stays covered if storage is blocked. */ }
     }
     setHydrated(true);
     refresh();

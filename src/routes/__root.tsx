@@ -25,6 +25,7 @@ import { EmergencyWidget } from "@/components/EmergencyWidget";
 import { CalcGate } from "@/components/CalcGate";
 import { PrivacyBanner } from "@/components/PrivacyBanner";
 import { BackToSite } from "@/components/BackToSite";
+import { CALCULATOR_CRITICAL_CSS, CALCULATOR_LAUNCH_SCRIPT } from "@/lib/calculator-launch";
 
 function NotFoundComponent() {
   return (
@@ -126,13 +127,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className="calc-boot" suppressHydrationWarning>
       <head>
+        <style dangerouslySetInnerHTML={{ __html: CALCULATOR_CRITICAL_CSS }} />
         <base target="_self" />
         <HeadContent />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var calc=new URLSearchParams(location.search).get('m')==='calc';if(calc)sessionStorage.removeItem('calc_disguise_unlocked');var on=calc||localStorage.getItem('calc_disguise_enabled')==='1';if(on&&sessionStorage.getItem('calc_disguise_unlocked')!=='1'){var r=document.documentElement;r.classList.add('calc-locked');r.dataset.realTitle=document.title;document.title='Calculator';var ms=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<ms.length;i++){var c=ms[i].getAttribute('content');if(c&&c.toLowerCase()!=='#000000'&&!ms[i].dataset.origContent)ms[i].dataset.origContent=c;ms[i].setAttribute('content','#000000')}}}catch(_){}})();`,
+            __html: CALCULATOR_LAUNCH_SCRIPT,
           }}
         />
       </head>

@@ -2,6 +2,20 @@ import { test } from "node:test";
 import { strict as assert } from "node:assert";
 import { answerGuidanceForRegion } from "./regional";
 import { answerGuidanceForCountry } from "./knowledge";
+import subdivisions from "../country-subdivisions.json";
+
+test("all country-region choices produce bounded local shelter and funding replies", () => {
+  for (const [country, regions] of Object.entries(subdivisions)) {
+    for (const [region, name] of regions) {
+      for (const question of ["i need a shelter", "i need money"]) {
+        const answer = answerGuidanceForRegion(question, country, region);
+        assert.ok(answer.includes(name), `${country}/${region}/${question}`);
+        assert.ok(answer.length <= 4000, `${country}/${region} saved-message limit`);
+        if (country !== "US") assert.doesNotMatch(answer, /Rachel's Place|Minnesota|US services/, country);
+      }
+    }
+  }
+});
 
 test("new regional funding answers use New York sources without offering other states", () => {
   const answer = answerGuidanceForRegion("i need money", "US", "US-NY");
