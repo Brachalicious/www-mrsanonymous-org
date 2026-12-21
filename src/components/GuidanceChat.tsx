@@ -6,7 +6,8 @@ import mascot from "@/assets/app-guidance-mascot-transparent.png";
 import { Button } from "@/components/ui/button";
 import { LinkifiedText } from "@/components/LinkifiedText";
 import { appendGuidanceMessages } from "@/lib/guidance.functions";
-import { answerGuidanceForCountry } from "@/lib/guidance/knowledge";
+import { answerGuidanceForRegion } from "@/lib/guidance/regional";
+import { countryRegions } from "@/lib/resource-regions";
 import { useRegion } from "@/hooks/use-region";
 import { newGuidanceMessageId, type GuidanceMessage } from "@/lib/guidance/messages";
 import { waitForGuidance } from "@/lib/guidance/requests";
@@ -29,7 +30,8 @@ export function GuidanceChat({
   onSaved?: () => void;
 }) {
   const [messages, setMessages] = useState<GuidanceMessage[]>(initialMessages);
-  const { country } = useRegion();
+  const { country, region } = useRegion();
+  const regionName = countryRegions(country ?? "").find((r) => r.code === region)?.name;
   const [draft, setDraft] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -54,7 +56,7 @@ export function GuidanceChat({
     const answer: GuidanceMessage = {
       id: newGuidanceMessageId(),
       role: "assistant",
-      text: answerGuidanceForCountry(question, country),
+      text: answerGuidanceForRegion(question, country, region),
     };
     setMessages((current) => [...current, userMessage, answer]);
     setDraft("");
@@ -131,6 +133,9 @@ export function GuidanceChat({
       </div>
 
       <div className="border-t border-ink-300 p-3">
+        {regionName && <p data-testid="guidance-region" className="mb-2 text-xs text-ink-700">
+          New resource answers use {regionName}. Earlier messages stay unchanged. <Link to="/resources" className="underline">Change area</Link>
+        </p>}
         {error && (
           <p role="alert" className="mb-2 break-words text-sm text-rose-500">
             {error}

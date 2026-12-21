@@ -2,7 +2,7 @@ import { SaveToPhonebook } from "@/components/SaveToPhonebook";
 import { SafeExternalButton } from "@/components/SafeExternalButton";
 import { useRegion } from "@/hooks/use-region";
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, type MouseEvent } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { isHideHistoryEnabled } from "@/components/PrivacyBanner";
 import { countryRegions, validResourceRegion, filterRegionalResources } from "@/lib/resource-regions";
 
@@ -1021,15 +1021,21 @@ function slug(s: string) {
 }
 
 function LocationFinder() {
-  const { country: selectedCountry, setCountry: saveCountry } = useRegion();
+  const { country: selectedCountry, setCountry: saveCountry, region: sharedRegion, setRegion: saveRegion } = useRegion();
   const country = selectedCountry === "INT" ? "OTHER" : selectedCountry ?? "";
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const regions = countryRegions(country);
-  const region = validResourceRegion(country, search.region);
+  const region = validResourceRegion(country, search.region ?? sharedRegion);
   const state = country === "US" ? region.replace(/^US-/, "") : "";
   const stateName = regions.find((r) => r.code === region)?.name ?? "";
-  const setRegion = (value: string) => void navigate({ search: value ? { region: value } : {} });
+  const setRegion = (value: string) => {
+    saveRegion(value);
+    void navigate({ search: value ? { region: value } : {} });
+  };
+  useEffect(() => {
+    if (search.region && region && region !== sharedRegion) saveRegion(region);
+  }, [search.region, region, sharedRegion, saveRegion]);
   const local = state ? SECTIONS.flatMap((s) => s.items).filter((it) => it.states?.includes(state)) : [];
   const intl = country && country !== "US" ? COUNTRIES.find((c) => c.code === country) : null;
 
@@ -1037,7 +1043,7 @@ function LocationFinder() {
     <section data-testid="resource-location-finder" className="mt-10 rounded-2xl border-2 border-ink-900 bg-white p-6 shadow-[4px_4px_0_#0A0A0A]">
       <h2 className="font-serif text-2xl text-ink-900">Find services in your area</h2>
       <p className="mt-1 text-sm text-ink-500">
-        Choose your country and state, province or region to narrow the listings. This does not use GPS. Your country choice is shared with the emergency controls.
+        Choose your country and state, province or region to narrow the listings and guide new answers. This does not use GPS. Your country choice is shared with the emergency controls; your region lasts for this browsing session.
       </p>
 
       <div className="mt-4 flex flex-wrap gap-3">

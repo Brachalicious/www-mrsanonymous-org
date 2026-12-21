@@ -1,6 +1,7 @@
 # Roadmap — pre-production full test
 
 ## Resource region filters
+- [x] Share the session-selected region with the common saved/unsaved reply generator; browser verified unsaved guide on phone and desktop: NY funding, California next reply with previous NY message untouched, Ontario shelter, return to Resources and country reset. All 214 tests pass. Saved-account persistence and native Play app not rechecked.
 - [x] Add state, province and district options for all 73 listed countries; preserve country-level listings and filter explicitly regional services. Reset incompatible choices on country changes and keep the region in the Resources URL.
 - [x] Desktop and phone: all 73 country choices expose regions; verified NY local listings, Australia/UK filtering, national listings retained, country-change reset and reload persistence. All 210 tests pass; build OK. Native Play app not exercised.
 

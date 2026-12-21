@@ -1024,7 +1024,7 @@ export function normalizeGuidanceText(text: string): string {
     .trim();
 }
 
-function isImmediateDanger(text: string): boolean {
+export function isImmediateDanger(text: string): boolean {
   return IMMEDIATE_DANGER_PHRASES.some((phrase) => text.includes(phrase));
 }
 
