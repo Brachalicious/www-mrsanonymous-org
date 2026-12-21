@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { triggerWarningsSchema, pinPageSchema, requirePageOwner } from "./board-options";
+import { triggerWarningsSchema, pinPageSchema, requirePageOwner, pageSharingUpdate } from "./board-options";
 
 type NotebookUpdate = Database["public"]["Tables"]["notebooks"]["Update"];
 type EntryUpdate = Database["public"]["Tables"]["entries"]["Update"];
@@ -83,11 +83,12 @@ const shareEntrySchema = z.object({
 async function verifyEntryOwnership(context: FnContext, entryId: string) {
   const { data: row } = await context.supabase
     .from("entries")
-    .select("id, notebooks!inner(owner_id)")
+    .select("id, shared, share_as, shared_at, notebooks!inner(owner_id)")
     .eq("id", entryId)
-    .single<{ id: string; notebooks: { owner_id: string } }>();
+    .single<{ id: string; shared: boolean; share_as: string; shared_at: string | null; notebooks: { owner_id: string } }>();
   if (!row) throw new Error("Entry not found");
   requirePageOwner(row.notebooks.owner_id, context.userId);
+  return row;
 }
 
 export const listMyNotebooks = createServerFn({ method: "GET" })
@@ -281,11 +282,13 @@ export const shareEntry = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => shareEntrySchema.parse(data))
   .handler(async ({ data, context }) => {
-    await verifyEntryOwnership(context as FnContext, data.id);
+    const existing = await verifyEntryOwnership(context as FnContext, data.id);
+    const now = new Date().toISOString();
+    const sharing = pageSharingUpdate(existing, data, now);
     const update: EntryUpdate = {
       shared: data.shared,
-      share_as: data.shared ? data.shareAs : "anonymous",
-      shared_at: data.shared ? new Date().toISOString() : null,
+      share_as: sharing.share_as,
+      shared_at: sharing.shared_at,
       topics: data.shared ? normalizeTopics(data.topics) : [],
       trigger_warnings: data.triggerWarnings,
     };
@@ -296,12 +299,12 @@ export const shareEntry = createServerFn({ method: "POST" })
       .select()
       .single();
     if (error) throw new Error(error.message);
-    // The board lists shared notebooks; sharing a page must make its notebook
-    // visible there too and move it to the top as newly posted.
-    if (data.shared && updated?.notebook_id) {
+    // Only a newly shared page becomes a new board post. Warning edits on an
+    // existing post must not change its notebook credit or posting date.
+    if (data.shared && sharing.isNewPost && updated?.notebook_id) {
       const { error: parentError } = await context.supabase
         .from("notebooks")
-        .update({ shared: true, share_as: data.shareAs, shared_at: new Date().toISOString() })
+        .update({ shared: true, share_as: data.shareAs, shared_at: now })
         .eq("id", updated.notebook_id)
         .eq("owner_id", context.userId);
       if (parentError) throw new Error(parentError.message);
