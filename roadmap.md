@@ -1,5 +1,9 @@
 # Roadmap — pre-production full test
 
+## Resource region filters
+- [x] Add state, province and district options for all 73 listed countries; preserve country-level listings and filter explicitly regional services. Reset incompatible choices on country changes and keep the region in the Resources URL.
+- [x] Desktop and phone: all 73 country choices expose regions; verified NY local listings, Australia/UK filtering, national listings retained, country-change reset and reload persistence. All 210 tests pass; build OK. Native Play app not exercised.
+
 ## Evidence files and folders
 - [x] Journal: evidence folders, add files or a whole folder (device file menu incl. Drive/iCloud), send one file or a whole folder out via share menu or download/zip, move, rename, delete. Phone check as a temporary test user: add, send, zip, move, reload, delete; test files cleaned up.
 - [ ] Android Play app: confirm file picking and sending/downloading work inside the WebView (needs native file-chooser and download handling); awaiting user's choice on Drive connection method.

@@ -4,6 +4,7 @@ import { useRegion } from "@/hooks/use-region";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type MouseEvent } from "react";
 import { isHideHistoryEnabled } from "@/components/PrivacyBanner";
+import { countryRegions, validResourceRegion, filterRegionalResources } from "@/lib/resource-regions";
 
 function shareText(r: { name: string; phone?: string; href?: string; note: string }) {
   const parts = [r.name];
@@ -64,6 +65,7 @@ type ResourceItem = {
 
 type CountryItem = {
   name: string;
+  regions?: string[];
   phone?: string;
   href?: string;
   tel?: string;
@@ -80,61 +82,6 @@ type Country = {
   items: CountryItem[];
 };
 
-const STATES = [
-
-  ["AL", "Alabama"],
-  ["AK", "Alaska"],
-  ["AZ", "Arizona"],
-  ["AR", "Arkansas"],
-  ["CA", "California"],
-  ["CO", "Colorado"],
-  ["CT", "Connecticut"],
-  ["DE", "Delaware"],
-  ["DC", "Washington D.C."],
-  ["FL", "Florida"],
-  ["GA", "Georgia"],
-  ["HI", "Hawaii"],
-  ["ID", "Idaho"],
-  ["IL", "Illinois"],
-  ["IN", "Indiana"],
-  ["IA", "Iowa"],
-  ["KS", "Kansas"],
-  ["KY", "Kentucky"],
-  ["LA", "Louisiana"],
-  ["ME", "Maine"],
-  ["MD", "Maryland"],
-  ["MA", "Massachusetts"],
-  ["MI", "Michigan"],
-  ["MN", "Minnesota"],
-  ["MS", "Mississippi"],
-  ["MO", "Missouri"],
-  ["MT", "Montana"],
-  ["NE", "Nebraska"],
-  ["NV", "Nevada"],
-  ["NH", "New Hampshire"],
-  ["NJ", "New Jersey"],
-  ["NM", "New Mexico"],
-  ["NY", "New York"],
-  ["NC", "North Carolina"],
-  ["ND", "North Dakota"],
-  ["OH", "Ohio"],
-  ["OK", "Oklahoma"],
-  ["OR", "Oregon"],
-  ["PA", "Pennsylvania"],
-  ["RI", "Rhode Island"],
-  ["SC", "South Carolina"],
-  ["SD", "South Dakota"],
-  ["TN", "Tennessee"],
-  ["TX", "Texas"],
-  ["UT", "Utah"],
-  ["VT", "Vermont"],
-  ["VA", "Virginia"],
-  ["WA", "Washington"],
-  ["WV", "West Virginia"],
-  ["WI", "Wisconsin"],
-  ["WY", "Wyoming"],
-];
-
 const COUNTRIES: Country[] = [
   {
     code: "GB",
@@ -144,7 +91,7 @@ const COUNTRIES: Country[] = [
       { name: "National Domestic Abuse Helpline (Refuge)", phone: "0808 2000 247", tel: "08082000247", note: "Free, confidential, 24/7. Run by Refuge." },
       { name: "Women's Aid", href: "https://womensaid.org.uk/", note: "Live chat, email support & local services directory." },
       { name: "Surviving Economic Abuse — I need help", href: "https://survivingeconomicabuse.org/i-need-help/", note: "UK information and support options for economic abuse, including money, debt, housing and banking." },
-      { name: "Rape Crisis England & Wales", phone: "0808 500 2222", tel: "08085002222", note: "24/7 support line for anyone affected by sexual violence." },
+      { name: "Rape Crisis England & Wales", regions: ["GB-ENG", "GB-WLS"], phone: "0808 500 2222", tel: "08085002222", note: "24/7 support line for anyone affected by sexual violence." },
       { name: "The Survivors Trust", phone: "08088 010 818", tel: "08088010818", note: "National helpline for survivors of rape & sexual abuse." },
       { name: "NSPCC (child abuse)", phone: "0808 800 5000", tel: "08088005000", note: "Report concerns about a child. 24/7." },
       { name: "Childline (under 19)", phone: "0800 1111", tel: "08001111", note: "Free, confidential, 24/7 for children & young people." },
@@ -192,7 +139,7 @@ const COUNTRIES: Country[] = [
     name: "Australia",
     items: [
       { name: "1800RESPECT", phone: "1800 737 732", tel: "1800737732", note: "National domestic, family & sexual violence counselling. 24/7." },
-      { name: "DV Connect Womensline", phone: "1800 811 811", tel: "1800811811", note: "24/7 crisis support & refuge referral." },
+      { name: "DV Connect Womensline", regions: ["AU-QLD"], phone: "1800 811 811", tel: "1800811811", note: "Queensland: 24/7 crisis support & refuge referral." },
       { name: "Full Stop Australia", phone: "1800 385 578", tel: "1800385578", note: "24/7 counselling for sexual, domestic & family violence." },
       { name: "MensLine Australia", phone: "1300 78 99 78", tel: "1300789978", note: "24/7 support for men." },
       { name: "Kids Helpline (5–25)", phone: "1800 55 1800", tel: "1800551800", note: "Free, 24/7, confidential counselling." },
@@ -995,6 +942,8 @@ const SECTIONS: { id: string; title: string; items: ResourceItem[] }[] = [
 
 export const Route = createFileRoute("/resources")({
   staticData: { sitemap: true },
+  validateSearch: (search: Record<string, unknown>): { region?: string } =>
+    typeof search["region"] === "string" ? { region: search["region"] } : {},
   head: () => ({
     meta: [
       { title: "Resources — MrsAnonymous" },
@@ -1074,8 +1023,13 @@ function slug(s: string) {
 function LocationFinder() {
   const { country: selectedCountry, setCountry: saveCountry } = useRegion();
   const country = selectedCountry === "INT" ? "OTHER" : selectedCountry ?? "";
-  const [state, setState] = useState("");
-  const stateName = state ? STATES.find(([c]) => c === state)?.[1] : "";
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const regions = countryRegions(country);
+  const region = validResourceRegion(country, search.region);
+  const state = country === "US" ? region.replace(/^US-/, "") : "";
+  const stateName = regions.find((r) => r.code === region)?.name ?? "";
+  const setRegion = (value: string) => void navigate({ search: value ? { region: value } : {} });
   const local = state ? SECTIONS.flatMap((s) => s.items).filter((it) => it.states?.includes(state)) : [];
   const intl = country && country !== "US" ? COUNTRIES.find((c) => c.code === country) : null;
 
@@ -1083,16 +1037,17 @@ function LocationFinder() {
     <section data-testid="resource-location-finder" className="mt-10 rounded-2xl border-2 border-ink-900 bg-white p-6 shadow-[4px_4px_0_#0A0A0A]">
       <h2 className="font-serif text-2xl text-ink-900">Find services in your area</h2>
       <p className="mt-1 text-sm text-ink-500">
-        Pick your country to see help near you. We never detect or store your location — you choose.
+        Choose your country and state, province or region to narrow the listings. This does not use GPS. Your country choice is shared with the emergency controls.
       </p>
 
       <div className="mt-4 flex flex-wrap gap-3">
         <select
           data-testid="country-select"
+          aria-label="Resource country"
           value={country}
           onChange={(e) => {
             if (e.target.value) saveCountry(e.target.value === "OTHER" ? "INT" : e.target.value);
-            setState("");
+            setRegion("");
           }}
           className="w-full max-w-sm rounded-xl border border-ink-300/60 bg-white px-4 py-3 text-sm text-ink-900 outline-none focus:border-rose-500"
         >
@@ -1106,15 +1061,16 @@ function LocationFinder() {
           <option value="OTHER">Another country</option>
         </select>
 
-        {country === "US" && (
+        {regions.length > 0 && (
           <select
             data-testid="location-select"
-            value={state}
-            onChange={(e) => setState(e.target.value)}
+            aria-label="State, province or region"
+            value={region}
+            onChange={(e) => setRegion(e.target.value)}
             className="w-full max-w-sm rounded-xl border border-ink-300/60 bg-white px-4 py-3 text-sm text-ink-900 outline-none focus:border-rose-500"
           >
-            <option value="">Choose your state…</option>
-            {STATES.map(([code, name]) => (
+            <option value="">All states / provinces / regions</option>
+            {regions.map(({ code, name }) => (
               <option key={code} value={code}>
                 {name}
               </option>
@@ -1122,6 +1078,13 @@ function LocationFinder() {
           </select>
         )}
       </div>
+
+      {region && country !== "US" && (
+        <p data-testid="region-summary" className="mt-4 text-sm text-ink-500">
+          Showing listings for {stateName}, plus country-level services and listings whose area is not specified.
+          We may not have a dedicated local listing yet. Check the service’s coverage or use the directory below.
+        </p>
+      )}
 
       {country === "US" && state && (
         <div data-testid="location-results" className="mt-6">
@@ -1168,7 +1131,7 @@ function LocationFinder() {
         <div data-testid="intl-results" className="mt-6">
           <div className="text-xs font-bold uppercase tracking-[0.2em] text-rose-500">Help in {intl.name}</div>
           <ul className="mt-3 space-y-3">
-            {intl.items.map((it) => (
+            {filterRegionalResources(intl.items, region).map((it) => (
               <li key={it.name} className="note-card flex flex-col gap-1 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <div className="font-semibold text-ink-900">{it.name}</div>
