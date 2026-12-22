@@ -1,0 +1,57 @@
+import { test } from "node:test";
+import { strict as assert } from "node:assert";
+import { watchCalculatorDeparture } from "./calculator-relock";
+
+function setup(enabled = true, brokenStorage = false) {
+  const window = new EventTarget();
+  const classes = new Set<string>();
+  const document = Object.assign(new EventTarget(), {
+    visibilityState: "visible", title: "MrsAnonymous",
+    documentElement: { classList: { add: (name: string) => { classes.add(name); } }, dataset: {} as Record<string, string | undefined> },
+  });
+  let unlocked = true;
+  let locks = 0;
+  let black = false;
+  const stop = watchCalculatorDeparture({
+    window, document, isEnabled: () => enabled,
+    clearUnlock: () => { if (brokenStorage) throw new Error("blocked"); unlocked = false; },
+    coverTheme: () => { black = true; }, onLock: () => { locks++; },
+  });
+  return { window, document, classes, stop, state: () => ({ unlocked, locks, black }) };
+}
+
+test("leaving by screen hiding, window switching or page departure immediately covers the app", () => {
+  for (const event of ["visibilitychange", "blur", "pagehide"]) {
+    const app = setup();
+    app.document.visibilityState = "hidden";
+    (event === "visibilitychange" ? app.document : app.window).dispatchEvent(new Event(event));
+    assert.equal(app.document.title, "Calculator");
+    assert.equal(app.document.documentElement.dataset["realTitle"], "MrsAnonymous");
+    assert.ok(app.classes.has("calc-locked"));
+    assert.deepEqual(app.state(), { unlocked: false, locks: 1, black: true });
+    app.document.visibilityState = "visible";
+    app.document.dispatchEvent(new Event("visibilitychange"));
+    app.window.dispatchEvent(new Event("focus"));
+    assert.equal(app.state().unlocked, false);
+    app.stop();
+  }
+});
+test("internal navigation and visible events do not relock; ordinary non-disguised visits stay open", () => {
+  const app = setup();
+  app.window.dispatchEvent(new Event("popstate"));
+  app.document.dispatchEvent(new Event("visibilitychange"));
+  assert.equal(app.state().locks, 0);
+  const ordinary = setup(false);
+  ordinary.window.dispatchEvent(new Event("blur"));
+  assert.equal(ordinary.state().locks, 0);
+  assert.equal(ordinary.document.title, "MrsAnonymous");
+});
+test("storage failure cannot prevent covering, and cleanup removes departure listeners", () => {
+  const app = setup(true, true);
+  app.window.dispatchEvent(new Event("pagehide"));
+  assert.ok(app.classes.has("calc-locked"));
+  assert.equal(app.state().locks, 1);
+  app.stop();
+  app.window.dispatchEvent(new Event("blur"));
+  assert.equal(app.state().locks, 1);
+});

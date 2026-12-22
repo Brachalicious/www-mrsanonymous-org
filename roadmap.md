@@ -1,6 +1,7 @@
 # Roadmap — pre-production full test
 
 ## Launch protection and all-country verification
+- [x] Relock Calculator synchronously on hidden screen, window blur and page departure; returning remains locked until passcode entry. Browser verified simulated departure/return and repeated unlock on home and Resources at desktop/phone sizes; 220 tests pass. Shared root covers every route, including agreement and legal pages. Full-document departures also lock; native phone background notifications and recent-app snapshots remain unverified.
 - [x] Inline black/hidden document protection before downloaded styling or hydration; calculator URL, saved disguise and simulated Android WebView verified with failed styles and held scripts, then normal calculator/unlock. Ordinary browser remains available. Real native splash remains unverified.
 - [x] Phone and desktop checked all 73 country choices, region reset and mascot shelter replies. Automated shelter/funding checks covered all 2,608 region options; all 217 tests pass. Does not verify provider eligibility, vacancies or real-world service availability.
 - [ ] Verify real Play app splash and launch behavior; requires Android source and a real-device check.

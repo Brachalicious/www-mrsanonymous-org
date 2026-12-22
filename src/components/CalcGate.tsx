@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import { clearExitLock } from "./QuickExit";
+import { watchCalculatorDeparture } from "@/lib/calculator-relock";
 
 const LS_ENABLED = "calc_disguise_enabled";
 const LS_PASSCODE = "calc_disguise_passcode";
@@ -72,6 +73,29 @@ export function CalcGate() {
       window.removeEventListener("storage", handler);
     };
   }, [refresh]);
+
+  useEffect(() => watchCalculatorDeparture({
+    window,
+    document,
+    isEnabled: isDisguiseEnabled,
+    clearUnlock: () => window.sessionStorage.removeItem(SS_UNLOCKED),
+    coverTheme: () => {
+      document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
+        const current = meta.getAttribute("content");
+        if (current && current.toLowerCase() !== "#000000" && !meta.dataset.origContent) {
+          meta.dataset.origContent = current;
+        }
+        meta.setAttribute("content", "#000000");
+      });
+    },
+    onLock: () => {
+      setEnabled(true);
+      setUnlocked(false);
+      setSequence("");
+      setDisplay("0");
+      setShake(false);
+    },
+  }), []);
 
   const covering = !hydrated || (enabled && !unlocked);
 
