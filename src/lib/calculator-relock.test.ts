@@ -20,8 +20,8 @@ function setup(enabled = true, brokenStorage = false) {
   return { window, document, classes, stop, state: () => ({ unlocked, locks, black }) };
 }
 
-test("leaving by screen hiding, window switching or page departure immediately covers the app", () => {
-  for (const event of ["visibilitychange", "blur", "pagehide"]) {
+test("screen hiding, page departure and sign-out immediately cover the app", () => {
+  for (const event of ["visibilitychange", "pagehide", "calculator-sign-out"]) {
     const app = setup();
     app.document.visibilityState = "hidden";
     (event === "visibilitychange" ? app.document : app.window).dispatchEvent(new Event(event));
@@ -39,10 +39,12 @@ test("leaving by screen hiding, window switching or page departure immediately c
 test("internal navigation and visible events do not relock; ordinary non-disguised visits stay open", () => {
   const app = setup();
   app.window.dispatchEvent(new Event("popstate"));
+  app.window.dispatchEvent(new Event("blur"));
+  app.window.dispatchEvent(new Event("mrsanon:internal-navigation"));
   app.document.dispatchEvent(new Event("visibilitychange"));
   assert.equal(app.state().locks, 0);
   const ordinary = setup(false);
-  ordinary.window.dispatchEvent(new Event("blur"));
+  ordinary.window.dispatchEvent(new Event("calculator-sign-out"));
   assert.equal(ordinary.state().locks, 0);
   assert.equal(ordinary.document.title, "MrsAnonymous");
 });
@@ -52,6 +54,6 @@ test("storage failure cannot prevent covering, and cleanup removes departure lis
   assert.ok(app.classes.has("calc-locked"));
   assert.equal(app.state().locks, 1);
   app.stop();
-  app.window.dispatchEvent(new Event("blur"));
+  app.window.dispatchEvent(new Event("calculator-sign-out"));
   assert.equal(app.state().locks, 1);
 });

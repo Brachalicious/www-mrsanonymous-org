@@ -27,11 +27,13 @@ export function watchCalculatorDeparture(target: DepartureTarget) {
     if (target.document.visibilityState !== "visible") lock();
   };
   target.document.addEventListener("visibilitychange", visibility);
-  target.window.addEventListener("blur", lock);
+  // Focus can move to menus, browser controls or frames without leaving the app.
+  // Only actual hiding/departure (or sign-out) clears the unlock.
+  target.window.addEventListener("calculator-sign-out", lock);
   target.window.addEventListener("pagehide", lock);
   return () => {
     target.document.removeEventListener("visibilitychange", visibility);
-    target.window.removeEventListener("blur", lock);
+    target.window.removeEventListener("calculator-sign-out", lock);
     target.window.removeEventListener("pagehide", lock);
   };
 }

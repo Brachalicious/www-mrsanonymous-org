@@ -25,6 +25,7 @@ import { EmergencyWidget } from "@/components/EmergencyWidget";
 import { CalcGate } from "@/components/CalcGate";
 import { PrivacyBanner } from "@/components/PrivacyBanner";
 import { BackToSite } from "@/components/BackToSite";
+import { SAME_TAB_NAVIGATION_SCRIPT } from "@/lib/same-tab-navigation";
 import { CALCULATOR_CRITICAL_CSS, CALCULATOR_LAUNCH_SCRIPT } from "@/lib/calculator-launch";
 
 function NotFoundComponent() {
@@ -141,7 +142,7 @@ function RootShell({ children }: { children: ReactNode }) {
       <body>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){function stash(v){var id=Math.random().toString(36).slice(2,10);try{sessionStorage.setItem('mrsanon:go:'+id,v)}catch(_){}return id}function sameTab(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a||a.hasAttribute('download')||a.getAttribute('data-bypass-go'))return;var h=a.getAttribute('href');if(!h)return;var u;try{u=new URL(h,location.href)}catch(_){return}if(u.protocol!=='http:'&&u.protocol!=='https:')return;var hidden=localStorage.getItem('mrsanon:hide-history')!=='0';var newTab=e.type==='auxclick'||e.button===1||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||a.target==='_blank';var ext=u.origin!==location.origin;if(!ext&&!hidden&&!newTab)return;e.preventDefault();e.stopImmediatePropagation();if(ext){var viewer='/go?r='+stash(u.href);if(hidden){location.replace(viewer)}else{location.assign(viewer)}return}if(hidden){location.replace(u.href)}else{location.assign(u.href)}}document.addEventListener('click',sameTab,true);document.addEventListener('auxclick',sameTab,true)})();`,
+            __html: SAME_TAB_NAVIGATION_SCRIPT,
           }}
         />
         {children}
@@ -162,9 +163,22 @@ function RootComponent() {
   }, [pathname]);
 
   useEffect(() => {
+    const navigateInternally = (event: Event) => {
+      if (!(event instanceof CustomEvent) || typeof event.detail !== "string") return;
+      const url = new URL(event.detail, window.location.href);
+      if (url.origin !== window.location.origin) return;
+      event.preventDefault();
+      void router.navigate({ href: url.pathname + url.search + url.hash, replace: true });
+    };
+    window.addEventListener("mrsanon:internal-navigation", navigateInternally);
+    return () => window.removeEventListener("mrsanon:internal-navigation", navigateInternally);
+  }, [router]);
+
+  useEffect(() => {
     initTest911();
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      if (event === "SIGNED_OUT") window.dispatchEvent(new Event("calculator-sign-out"));
       router.invalidate();
       if (event !== "SIGNED_OUT") {
         queryClient.invalidateQueries();
