@@ -43,10 +43,13 @@ test("history-enabled internal links remain ordinary router links", () => {
   assert.deepEqual(clickLink("/resources", false), { routed: [], replaced: [], assigned: [], prevented: false });
 });
 
-test("external links still leave through the same-window safety viewer", () => {
-  const result = clickLink("https://example.org/help");
-  assert.deepEqual(result.routed, []);
-  assert.equal(result.replaced.length, 1);
-  assert.ok(result.replaced[0]?.startsWith("/go?r="));
-  assert.equal(result.prevented, true);
+test("outside links open the safety viewer through the router, without a reload that would relock", () => {
+  for (const hidden of [true, false]) {
+    const result = clickLink("https://example.org/help", hidden);
+    assert.equal(result.routed.length, 1);
+    assert.ok(result.routed[0]?.startsWith("/go?r="));
+    assert.deepEqual(result.replaced, []);
+    assert.deepEqual(result.assigned, []);
+    assert.equal(result.prevented, true);
+  }
 });

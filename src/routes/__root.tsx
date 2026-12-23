@@ -168,7 +168,9 @@ function RootComponent() {
       const url = new URL(event.detail, window.location.href);
       if (url.origin !== window.location.origin) return;
       event.preventDefault();
-      void router.navigate({ href: url.pathname + url.search + url.hash, replace: true });
+      // Hidden history replaces the entry; otherwise Back keeps working normally.
+      const replace = window.localStorage.getItem("mrsanon:hide-history") !== "0";
+      void router.navigate({ href: url.pathname + url.search + url.hash, replace });
     };
     window.addEventListener("mrsanon:internal-navigation", navigateInternally);
     return () => window.removeEventListener("mrsanon:internal-navigation", navigateInternally);

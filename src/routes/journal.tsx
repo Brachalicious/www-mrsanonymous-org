@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import { PrivateJournal } from "@/components/PrivateJournal";
 import { BodyCam } from "@/components/BodyCam";
 
@@ -18,6 +19,8 @@ export const Route = createFileRoute("/journal")({
 });
 
 function JournalPage() {
+  // Refresh the list in place: a full page reload counts as leaving and relocks Calculator.
+  const [savedCount, setSavedCount] = useState(0);
   return (
     <div className="mx-auto max-w-4xl px-5 py-12 lg:px-10">
       <div className="mb-8 text-center">
@@ -29,9 +32,9 @@ function JournalPage() {
         </p>
       </div>
       <div className="mb-8">
-        <BodyCam onSaved={() => window.location.reload()} />
+        <BodyCam onSaved={() => setSavedCount((n) => n + 1)} />
       </div>
-      <PrivateJournal />
+      <PrivateJournal key={savedCount} />
     </div>
   );
 }
