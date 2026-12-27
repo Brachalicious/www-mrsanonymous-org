@@ -1,7 +1,7 @@
 # Roadmap — pre-production full test
 
 ## Undo sharing and Board organization
-- [ ] Unshare the requested account's notebooks and pages without deleting private copies; awaiting account confirmation.
+- [ ] User confirmed all accounts: unshare all currently public notebooks and pages without deleting private copies, then verify both boards are empty.
 - [x] Move pushpins and notebook clips outside clipped paper/cover surfaces and space post rows. Desktop/phone browser checks passed for full board pins, reveal/blur, topic filtering and no horizontal overflow; private notebook cover was not exercised signed in.
 
 ## Separate community boards
