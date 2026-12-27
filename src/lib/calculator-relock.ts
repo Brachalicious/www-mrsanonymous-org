@@ -2,6 +2,8 @@ interface DepartureTarget {
   window: EventTarget;
   document: EventTarget & {
     visibilityState: string;
+    hasFocus?(): boolean;
+    activeElement?: { tagName: string } | null;
     title: string;
     documentElement: { classList: { add(name: string): void }; dataset: Record<string, string | undefined> };
   };
@@ -9,6 +11,7 @@ interface DepartureTarget {
   clearUnlock(): void;
   coverTheme(): void;
   onLock(): void;
+  subscribeNativeDeparture?(lock: () => void): () => void;
 }
 
 /** Cover synchronously, before React renders or the browser suspends the page. */
@@ -26,14 +29,21 @@ export function watchCalculatorDeparture(target: DepartureTarget) {
   const visibility = () => {
     if (target.document.visibilityState !== "visible") lock();
   };
+  const blur = () => {
+    // A frame inside the safety viewer can take focus without leaving the app.
+    if (target.document.activeElement?.tagName === "IFRAME") return;
+    if (target.document.hasFocus?.() === false) lock();
+  };
+  const stopNative = target.subscribeNativeDeparture?.(lock);
   target.document.addEventListener("visibilitychange", visibility);
-  // Focus can move to menus, browser controls or frames without leaving the app.
-  // Only actual hiding/departure (or sign-out) clears the unlock.
+  target.window.addEventListener("blur", blur);
   target.window.addEventListener("calculator-sign-out", lock);
   target.window.addEventListener("pagehide", lock);
   return () => {
     target.document.removeEventListener("visibilitychange", visibility);
+    target.window.removeEventListener("blur", blur);
     target.window.removeEventListener("calculator-sign-out", lock);
     target.window.removeEventListener("pagehide", lock);
+    stopNative?.();
   };
 }

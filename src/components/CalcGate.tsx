@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { clearExitLock } from "./QuickExit";
 import { watchCalculatorDeparture } from "@/lib/calculator-relock";
+import { subscribeCalculatorNativeDeparture } from "@/lib/calculator-native";
 
 const LS_ENABLED = "calc_disguise_enabled";
 const LS_PASSCODE = "calc_disguise_passcode";
@@ -78,6 +79,7 @@ export function CalcGate() {
     window,
     document,
     isEnabled: isDisguiseEnabled,
+    subscribeNativeDeparture: subscribeCalculatorNativeDeparture,
     clearUnlock: () => window.sessionStorage.removeItem(SS_UNLOCKED),
     coverTheme: () => {
       document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {

@@ -1,5 +1,10 @@
 # Roadmap — pre-production full test
 
+## Current page and departure checks
+- [x] Confirmed all four previously shared pages remain public and visible in preview at desktop/phone sizes and on the live Board; no private pages were newly shared. Select Pages and All topics to see all four.
+- [x] Added optional native Android App pause/background listeners and computer focus departure protection, with an internal-iframe exception. Desktop/phone browser checks exercised native-bridge simulations, hidden/return and focus departure; Resources/Tools/Board and Pages/Notebooks stay unlocked. All 229 automated tests passed. Actual Android Home/recent-apps is not verified.
+- [ ] Verify real Android Home/recent-apps behavior; requires the Android source and a real-device check, including whether its App plugin is installed.
+
 ## Undo sharing and Board organization
 - [x] Removed all four public notebook listings only; retained all four shared pages and all 27 private notebooks / 23 pages. Phone/desktop checks verified empty Notebooks, four Pages and topic filtering. Independent page visibility requires publishing to reach the live site; native app not exercised.
 - [x] Move pushpins and notebook clips outside clipped paper/cover surfaces and space post rows. Desktop/phone browser checks passed for full board pins, reveal/blur, topic filtering and no horizontal overflow; private notebook cover was not exercised signed in.

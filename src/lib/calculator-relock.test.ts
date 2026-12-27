@@ -2,11 +2,12 @@ import { test } from "node:test";
 import { strict as assert } from "node:assert";
 import { watchCalculatorDeparture } from "./calculator-relock";
 
-function setup(enabled = true, brokenStorage = false) {
+function setup(enabled = true, brokenStorage = false, focused = true, tagName = "BODY") {
   const window = new EventTarget();
   const classes = new Set<string>();
   const document = Object.assign(new EventTarget(), {
     visibilityState: "visible", title: "MrsAnonymous",
+    hasFocus: () => focused, activeElement: { tagName },
     documentElement: { classList: { add: (name: string) => { classes.add(name); } }, dataset: {} as Record<string, string | undefined> },
   });
   let unlocked = true;
@@ -56,4 +57,13 @@ test("storage failure cannot prevent covering, and cleanup removes departure lis
   app.stop();
   app.window.dispatchEvent(new Event("calculator-sign-out"));
   assert.equal(app.state().locks, 1);
+});
+test("switching away from a focused computer page relocks, but an internal frame does not", () => {
+  const departed = setup(true, false, false);
+  departed.window.dispatchEvent(new Event("blur"));
+  assert.equal(departed.state().unlocked, false);
+  assert.equal(departed.document.title, "Calculator");
+  const frame = setup(true, false, false, "IFRAME");
+  frame.window.dispatchEvent(new Event("blur"));
+  assert.equal(frame.state().locks, 0);
 });
