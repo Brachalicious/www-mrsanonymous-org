@@ -60,7 +60,6 @@ export function NotebookCover({
         {themed && (
           <div className="absolute inset-y-0 left-0 z-10 w-3" style={{ backgroundColor: theme.spine }} />
         )}
-        <div className="notebook-tape" />
         <div className="relative z-10 flex h-full flex-col">
           <div className="flex items-start justify-between">
             <BookOpen className="h-5 w-5 opacity-80" />
@@ -138,6 +137,7 @@ export function NotebookCover({
           </div>
         </div>
       </div>
+      <div className="notebook-tape pointer-events-none z-20" aria-hidden="true" />
     </Link>
   );
 }

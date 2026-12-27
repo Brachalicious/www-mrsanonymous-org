@@ -56,7 +56,7 @@ export function StoriesBoard({ options, onOptionsChange }: { options: BoardBrows
           </fieldset>
           <p role="status" className="text-sm text-foreground">{isLoading ? "Loading posts…" : isError ? "Board could not load. Please try refreshing." : `${total} ${board} · ${selectedTopics.length ? selectedTopics.join(" or ") : "All topics"} · Up to ${BOARD_PAGE_SIZE} per screen`}</p>
         </div>
-        {isLoading ? <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 3 }).map((_, i) => <div key={i} className="note-card h-64 animate-pulse" />)}</div> : isError ? <div role="alert" className="note-card p-8 text-center"><p className="mb-4">We couldn’t load this board. Your posts have not been removed.</p><Button variant="outline" onClick={() => { void refetch(); }}>Try again</Button></div> : stories.length === 0 ? <div className="note-card p-8 text-center"><p className="mb-4 text-foreground">{selectedTopics.length ? "No posts match these topics." : `No shared ${board} on this screen yet.`}</p><Button variant="outline" onClick={() => change({ topics: [], page: 1 })}>Clear topic filters</Button></div> : <div className="grid items-start gap-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{stories.map((story, i) => <StoryCard key={`${board}:${story.id}`} story={story} index={i} onReact={(reaction) => mutation.mutate({ data: { notebookId: story.notebookId, reaction } })} />)}</div>}
+        {isLoading ? <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 3 }).map((_, i) => <div key={i} className="note-card h-64 animate-pulse" />)}</div> : isError ? <div role="alert" className="note-card p-8 text-center"><p className="mb-4">We couldn’t load this board. Your posts have not been removed.</p><Button variant="outline" onClick={() => { void refetch(); }}>Try again</Button></div> : stories.length === 0 ? <div className="note-card p-8 text-center"><p className="mb-4 text-foreground">{selectedTopics.length ? "No posts match these topics." : `No shared ${board} on this screen yet.`}</p><Button variant="outline" onClick={() => change({ topics: [], page: 1 })}>Clear topic filters</Button></div> : <div className="grid items-start gap-x-10 gap-y-14 px-2 pt-4 pb-6 sm:grid-cols-2 lg:grid-cols-3">{stories.map((story, i) => <StoryCard key={`${board}:${story.id}`} story={story} index={i} onReact={(reaction) => mutation.mutate({ data: { notebookId: story.notebookId, reaction } })} />)}</div>}
         {!isLoading && !isError && total > 0 && <nav aria-label="Board pagination" className="mt-10 flex flex-wrap items-center justify-center gap-4 rounded-lg bg-background/95 p-4"><Button variant="outline" disabled={page <= 1} onClick={() => change({ page: page - 1 })}>Previous posts</Button><span className="text-sm text-foreground">Screen {page} of {pageCount}</span><Button variant="outline" disabled={page >= pageCount} onClick={() => change({ page: page + 1 })}>Next posts</Button></nav>}
       </section>
     </div>
@@ -172,12 +172,12 @@ function StoryCard({
   return (
     <article
       data-testid={`board-post-${story.id}`}
-      className="torn-page relative flex min-w-0 flex-col pt-4"
+      className="relative isolate min-w-0"
       style={{ transform: `rotate(${tilt}deg)` }}
     >
       <PushPin index={index} />
+      <div className="torn-page flex min-w-0 flex-col pt-4">
       {story.kind === "notebooks" && <div className={`marble-base ${cover.className} relative mx-5 mb-4 mt-4 flex h-36 flex-col justify-between rounded-r-md border-l-8 border-ink-900 p-4 text-primary-foreground shadow-md`} style={cover.style}><BookOpen className="h-6 w-6" aria-hidden="true" /><span className="rounded-sm bg-paper px-3 py-2 text-center font-serif text-ink-900">Shared notebook · {story.pages.length} {story.pages.length === 1 ? "page" : "pages"}</span></div>}
-      {story.pages.length > 1 && <><span aria-hidden className="pointer-events-none absolute inset-x-1 -bottom-2 -z-10 h-full rounded-sm border border-border bg-card" /><span aria-hidden className="pointer-events-none absolute inset-x-2 -bottom-4 -z-20 h-full rounded-sm border border-border bg-card" /></>}
       <div className="safety-callout flex items-start gap-3">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
         <p className="text-sm text-ink-700">
@@ -238,6 +238,8 @@ function StoryCard({
 
         <StoryModeration notebookId={story.notebookId} />
       </div>
+      </div>
+      {story.pages.length > 1 && <><span aria-hidden className="pointer-events-none absolute inset-x-1 -bottom-2 -z-10 h-full rounded-sm border border-border bg-card" /><span aria-hidden className="pointer-events-none absolute inset-x-2 -bottom-4 -z-20 h-full rounded-sm border border-border bg-card" /></>}
     </article>
   );
 }
