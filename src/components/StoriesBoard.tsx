@@ -1,87 +1,64 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { listSharedStories, sendReaction, storyReactions } from "@/lib/stories.functions";
-import { Eye, EyeOff, AlertTriangle, Flag, Ban } from "lucide-react";
+import { listSharedStories, sendReaction } from "@/lib/stories.functions";
+import { Eye, EyeOff, AlertTriangle, Flag, Ban, BookOpen, FileText, RefreshCw } from "lucide-react";
 import { reportStory, blockStoryAuthor, REPORT_REASONS } from "@/lib/moderation.functions";
 import { Button } from "@/components/ui/button";
 import { Pin, ChevronLeft, ChevronRight } from "lucide-react";
-import { boardTopics, browseStories, storyDate, type BoardSort } from "@/lib/board-browse";
+import { BOARD_TOPIC_OPTIONS, BOARD_PAGE_SIZE, storyDate, type BoardBrowseOptions } from "@/lib/board-browse";
+import { getCoverStyle } from "@/lib/notebook-covers";
 
-export function StoriesBoard() {
+export function StoriesBoard({ options, onOptionsChange }: { options: BoardBrowseOptions; onOptionsChange: (next: BoardBrowseOptions) => void }) {
   const queryClient = useQueryClient();
   const fetchStories = useServerFn(listSharedStories);
   const react = useServerFn(sendReaction);
-  const [sort, setSort] = useState<BoardSort>("newest");
-  const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
-
-  const { data: stories = [], isLoading } = useQuery({
-    queryKey: ["shared-stories"],
-    queryFn: fetchStories,
+  const { board, topics: selectedTopics, sort, page } = options;
+  const { data, isLoading, isError, isFetching, refetch } = useQuery({
+    queryKey: ["shared-stories", options],
+    queryFn: () => fetchStories({ data: options }),
+    refetchOnMount: "always",
   });
-
+  const stories = data?.stories ?? [];
+  const total = data?.total ?? 0;
+  const pageCount = Math.max(1, Math.ceil(total / BOARD_PAGE_SIZE));
+  const topics = [...new Set([...BOARD_TOPIC_OPTIONS, ...selectedTopics, ...stories.flatMap((story) => story.topics)])].sort((a, b) => a.localeCompare(b));
+  const change = (next: Partial<BoardBrowseOptions>) => onOptionsChange({ ...options, page: 1, ...next });
   const mutation = useMutation({
     mutationFn: react,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["shared-stories"] });
-    },
+    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: ["shared-stories"] }); },
   });
-  const topics = boardTopics(stories);
-  const visibleStories = browseStories(stories, selectedTopics, sort);
-
-  if (isLoading) {
-    return (
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="note-card h-64 animate-pulse" />
-        ))}
-      </div>
-    );
-  }
-
-  if (stories.length === 0) {
-    return (
-      <div className="note-card p-8 text-center">
-        <p className="text-ink-700">
-          No stories have been shared yet. When someone chooses to share their notebook, it will appear here — blurred by default.
-        </p>
-      </div>
-    );
-  }
 
   return (
     <div>
-      <div className="mb-8 space-y-4 border-b border-border pb-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <fieldset className="min-w-0 flex-1">
+      <div role="tablist" aria-label="Community boards" className="mb-6 grid grid-cols-2 gap-3">
+        {(["pages", "notebooks"] as const).map((kind) => <Button key={kind} role="tab" id={`board-tab-${kind}`} aria-selected={board === kind} aria-controls="community-board-posts" variant={board === kind ? "default" : "outline"} className="h-auto min-h-14 gap-2 text-base" onClick={() => change({ board: kind })}>{kind === "pages" ? <FileText className="h-5 w-5" /> : <BookOpen className="h-5 w-5" />}{kind === "pages" ? "Pages" : "Notebooks"}</Button>)}
+      </div>
+      <section role="tabpanel" id="community-board-posts" aria-labelledby={`board-tab-${board}`}>
+        <div className="mb-8 space-y-4 rounded-xl border border-border bg-background/95 p-5 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div><h2 className="font-serif text-2xl text-foreground">{board === "pages" ? "Pages cork board" : "Notebooks cork board"}</h2><p className="mt-1 text-sm text-muted-foreground">{board === "pages" ? "Individual shared pages, organized by their notebook’s topics." : "Shared notebooks, with only the pages their writers have made public."}</p></div>
+            <Button variant="outline" size="sm" disabled={isFetching} onClick={() => { void refetch(); }}><RefreshCw className="mr-2 h-4 w-4" />Refresh board</Button>
+          </div>
+          <fieldset>
             <legend className="mb-2 font-semibold text-foreground">Topics of interest</legend>
             <div className="flex flex-wrap gap-2">
-              <Button variant={selectedTopics.length ? "outline" : "default"} size="sm" aria-pressed={!selectedTopics.length} onClick={() => setSelectedTopics([])}>All topics</Button>
-              {topics.map((topic) => <Button key={topic} variant={selectedTopics.includes(topic) ? "default" : "outline"} size="sm" className="h-auto min-h-9 max-w-full whitespace-normal break-words" aria-pressed={selectedTopics.includes(topic)} onClick={() => setSelectedTopics((current) => current.includes(topic) ? current.filter((value) => value !== topic) : [...current, topic])}>{topic}</Button>)}
+              <Button variant={selectedTopics.length ? "outline" : "default"} size="sm" aria-pressed={!selectedTopics.length} onClick={() => change({ topics: [] })}>All topics</Button>
+              {topics.map((topic) => <Button key={topic} variant={selectedTopics.includes(topic) ? "default" : "outline"} size="sm" className="h-auto min-h-9 max-w-full whitespace-normal break-words" aria-pressed={selectedTopics.includes(topic)} onClick={() => change({ topics: selectedTopics.includes(topic) ? selectedTopics.filter((value) => value !== topic) : [...selectedTopics, topic] })}>{topic}</Button>)}
             </div>
           </fieldset>
-          <fieldset className="w-full sm:w-auto">
+          <fieldset>
             <legend className="mb-2 font-semibold text-foreground">Sort by</legend>
             <div className="inline-flex gap-1 rounded-md border border-border bg-background p-1">
-              <Button variant={sort === "newest" ? "default" : "ghost"} size="sm" aria-pressed={sort === "newest"} onClick={() => setSort("newest")}>Most recent</Button>
-              <Button variant={sort === "oldest" ? "default" : "ghost"} size="sm" aria-pressed={sort === "oldest"} onClick={() => setSort("oldest")}>Oldest first</Button>
+              <Button variant={sort === "newest" ? "default" : "ghost"} size="sm" aria-pressed={sort === "newest"} onClick={() => change({ sort: "newest" })}>Most recent</Button>
+              <Button variant={sort === "oldest" ? "default" : "ghost"} size="sm" aria-pressed={sort === "oldest"} onClick={() => change({ sort: "oldest" })}>Oldest first</Button>
             </div>
           </fieldset>
+          <p role="status" className="text-sm text-foreground">{isLoading ? "Loading posts…" : isError ? "Board could not load. Please try refreshing." : `${total} ${board} · ${selectedTopics.length ? selectedTopics.join(" or ") : "All topics"} · Up to ${BOARD_PAGE_SIZE} per screen`}</p>
         </div>
-        <p role="status" className="text-sm text-foreground">{visibleStories.length} {visibleStories.length === 1 ? "story" : "stories"}{selectedTopics.length ? ` · ${selectedTopics.join(" or ")}` : " · All topics"}</p>
-      </div>
-      {visibleStories.length === 0 ? <div className="py-8 text-center"><p className="mb-4 text-foreground">No stories match these topics.</p><Button variant="outline" onClick={() => setSelectedTopics([])}>Clear topic filters</Button></div> :
-    <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      {visibleStories.map((story, i) => (
-        <StoryCard
-          key={story.id}
-          story={story}
-          index={i}
-          onReact={(reaction) => mutation.mutate({ data: { notebookId: story.id, reaction } })}
-        />
-      ))}
-    </div>
-      }
+        {isLoading ? <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 3 }).map((_, i) => <div key={i} className="note-card h-64 animate-pulse" />)}</div> : isError ? <div role="alert" className="note-card p-8 text-center"><p className="mb-4">We couldn’t load this board. Your posts have not been removed.</p><Button variant="outline" onClick={() => { void refetch(); }}>Try again</Button></div> : stories.length === 0 ? <div className="note-card p-8 text-center"><p className="mb-4 text-foreground">{selectedTopics.length ? "No posts match these topics." : `No shared ${board} on this screen yet.`}</p><Button variant="outline" onClick={() => change({ topics: [], page: 1 })}>Clear topic filters</Button></div> : <div className="grid items-start gap-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{stories.map((story, i) => <StoryCard key={`${board}:${story.id}`} story={story} index={i} onReact={(reaction) => mutation.mutate({ data: { notebookId: story.notebookId, reaction } })} />)}</div>}
+        {!isLoading && !isError && total > 0 && <nav aria-label="Board pagination" className="mt-10 flex flex-wrap items-center justify-center gap-4 rounded-lg bg-background/95 p-4"><Button variant="outline" disabled={page <= 1} onClick={() => change({ page: page - 1 })}>Previous posts</Button><span className="text-sm text-foreground">Screen {page} of {pageCount}</span><Button variant="outline" disabled={page >= pageCount} onClick={() => change({ page: page + 1 })}>Next posts</Button></nav>}
+      </section>
     </div>
   );
 }
@@ -182,7 +159,7 @@ function StoryCard({
   index,
   onReact,
 }: {
-  story: Awaited<ReturnType<typeof listSharedStories>>[number];
+  story: Awaited<ReturnType<typeof listSharedStories>>["stories"][number];
   index: number;
   onReact: (reaction: string) => void;
 }) {
@@ -190,13 +167,16 @@ function StoryCard({
   const [pageIndex, setPageIndex] = useState(0);
   const page = story.pages[pageIndex];
   const tilt = [-1.5, 1.2, -0.8, 1.8][index % 4];
+  const cover = getCoverStyle(story.color);
 
   return (
     <article
-      className="torn-page relative flex flex-col pt-4"
+      data-testid={`board-post-${story.id}`}
+      className="torn-page relative flex min-w-0 flex-col pt-4"
       style={{ transform: `rotate(${tilt}deg)` }}
     >
       <PushPin index={index} />
+      {story.kind === "notebooks" && <div className={`marble-base ${cover.className} relative mx-5 mb-4 mt-4 flex h-36 flex-col justify-between rounded-r-md border-l-8 border-ink-900 p-4 text-primary-foreground shadow-md`} style={cover.style}><BookOpen className="h-6 w-6" aria-hidden="true" /><span className="rounded-sm bg-paper px-3 py-2 text-center font-serif text-ink-900">Shared notebook · {story.pages.length} {story.pages.length === 1 ? "page" : "pages"}</span></div>}
       {story.pages.length > 1 && <><span aria-hidden className="pointer-events-none absolute inset-x-1 -bottom-2 -z-10 h-full rounded-sm border border-border bg-card" /><span aria-hidden className="pointer-events-none absolute inset-x-2 -bottom-4 -z-20 h-full rounded-sm border border-border bg-card" /></>}
       <div className="safety-callout flex items-start gap-3">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
@@ -256,7 +236,7 @@ function StoryCard({
           ))}
         </div>
 
-        <StoryModeration notebookId={story.id} />
+        <StoryModeration notebookId={story.notebookId} />
       </div>
     </article>
   );

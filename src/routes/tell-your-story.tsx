@@ -1,14 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { z } from "zod";
+import { boardBrowseOptions, validateBoardSearch } from "@/lib/board-browse";
 import { StoriesBoard } from "@/components/StoriesBoard";
 import { NotebookList } from "@/components/NotebookList";
 import { IncidentReportsList } from "@/components/IncidentReportsList";
 
 export const Route = createFileRoute("/tell-your-story")({
   staticData: { sitemap: true },
-  validateSearch: z.object({
-    tab: z.enum(["story", "mine", "entries"]).default("story").catch("story"),
-  }),
+  validateSearch: (search: Record<string, unknown>): ReturnType<typeof validateBoardSearch> & { tab?: string } => ({ ...validateBoardSearch(search), tab: search["tab"] === "mine" || search["tab"] === "entries" ? search["tab"] : "story" }),
   head: () => ({
     meta: [
       { title: "Tell Your Story — MrsANONymous.org" },
@@ -24,6 +22,8 @@ export const Route = createFileRoute("/tell-your-story")({
 
 function TellYourStoryPage() {
   const { tab } = Route.useSearch();
+  const options = boardBrowseOptions(Route.useSearch());
+  const navigate = Route.useNavigate();
 
   const tabs = [
     { key: "story", label: "The Board" },
@@ -75,7 +75,7 @@ function TellYourStoryPage() {
             <Link to="/terms" className="text-rose-600 underline">Terms of Use</Link> and{" "}
             <Link to="/privacy" className="text-rose-600 underline">Privacy Policy</Link>.
           </div>
-          <StoriesBoard />
+          <StoriesBoard options={options} onOptionsChange={(next) => { void navigate({ search: { ...next, tab: "story" }, replace: true }); }} />
         </section>
       )}
 

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getCookie, setCookie } from "@tanstack/react-start/server";
 import type { Database } from "@/integrations/supabase/types";
 import { orderPages } from "./board-options";
+import { BOARD_PAGE_SIZE, pageBoardStory } from "./board-browse";
 
 const REACTIONS = [
   { key: "strong", label: "Strong", emoji: "🌿" },
@@ -40,7 +41,14 @@ function getSessionId(): string {
   return sessionId;
 }
 
-export const listSharedStories = createServerFn({ method: "GET" }).handler(async () => {
+export const listSharedStories = createServerFn({ method: "GET" })
+.inputValidator((data) => z.object({
+  board: z.enum(["pages", "notebooks"]),
+  topics: z.array(z.string().max(100)).max(30),
+  sort: z.enum(["newest", "oldest"]),
+  page: z.number().int().min(1).max(100000),
+}).parse(data))
+.handler(async ({ data }) => {
   const sessionId = getSessionId();
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
@@ -50,20 +58,45 @@ export const listSharedStories = createServerFn({ method: "GET" }).handler(async
     .eq("session_id", sessionId);
   const blockedOwners = new Set((blocks || []).map((b: { owner_id: string }) => b.owner_id));
 
-  const { data: notebooks, error: nbError } = await supabaseAdmin
-    .from("notebooks")
-    .select("*")
-    .eq("shared", true)
-    .eq("hidden", false)
-    .order("shared_at", { ascending: false })
-    .limit(60);
+  const ascending = data.sort === "oldest";
+  const start = (data.page - 1) * BOARD_PAGE_SIZE;
+  let pageIds: string[] = [];
+  let notebookIds: string[] = [];
+  let total = 0;
+
+  if (data.board === "pages") {
+    // The inner join prevents pages of hidden/unshared notebooks from escaping moderation.
+    let query = supabaseAdmin.from("entries")
+      .select("id, notebook_id, notebooks!inner(id, shared, hidden, topics, owner_id)", { count: "exact" })
+      .eq("shared", true).eq("notebooks.shared", true).eq("notebooks.hidden", false);
+    if (data.topics.length) query = query.overlaps("notebooks.topics", data.topics);
+    if (blockedOwners.size) query = query.not("notebooks.owner_id", "in", `(${[...blockedOwners].join(",")})`);
+    const { data: pages, error, count } = await query
+      .order("shared_at", { ascending, nullsFirst: false })
+      .order("created_at", { ascending }).order("id", { ascending })
+      .range(start, start + BOARD_PAGE_SIZE - 1);
+    if (error) throw new Error(error.message);
+    total = count ?? 0;
+    pageIds = (pages ?? []).map((page) => page.id);
+    notebookIds = [...new Set((pages ?? []).map((page) => page.notebook_id))];
+    if (!notebookIds.length) return { stories: [], total };
+  }
+
+  let query = supabaseAdmin.from("notebooks").select("*", { count: "exact" })
+    .eq("shared", true).eq("hidden", false);
+  if (data.board === "pages") query = query.in("id", notebookIds);
+  else {
+    if (data.topics.length) query = query.overlaps("topics", data.topics);
+    if (blockedOwners.size) query = query.not("owner_id", "in", `(${[...blockedOwners].join(",")})`);
+    query = query.order("shared_at", { ascending, nullsFirst: false })
+      .order("created_at", { ascending }).order("id", { ascending })
+      .range(start, start + BOARD_PAGE_SIZE - 1);
+  }
+  const { data: notebooks, error: nbError, count } = await query;
   if (nbError) throw new Error(nbError.message);
-
-  const stories = ((notebooks || []) as Array<
-    Database["public"]["Tables"]["notebooks"]["Row"]
-  >).filter((s) => !blockedOwners.has(s.owner_id));
-  if (stories.length === 0) return [];
-
+  if (data.board === "notebooks") total = count ?? 0;
+  const stories = (notebooks ?? []).filter((s) => !blockedOwners.has(s.owner_id));
+  if (!stories.length) return { stories: [], total };
   const ids = stories.map((s) => s.id);
 
   const { data: profileRows } = await supabaseAdmin
@@ -74,10 +107,17 @@ export const listSharedStories = createServerFn({ method: "GET" }).handler(async
     (profileRows || []).map((p: { id: string; nickname: string }) => [p.id, p.nickname]),
   );
 
-  const [{ data: entries }, { data: reactionEvents }] = await Promise.all([
-    supabaseAdmin.from("entries").select("id, notebook_id, content, trigger_warnings, pinned_at, created_at, shared_at").in("notebook_id", ids).eq("shared", true),
+  let entriesQuery = supabaseAdmin.from("entries")
+    .select("id, notebook_id, content, trigger_warnings, pinned_at, created_at, shared_at, share_as")
+    .in("notebook_id", ids).eq("shared", true);
+  if (data.board === "pages") entriesQuery = entriesQuery.in("id", pageIds);
+  const [{ data: entries, error: entriesError }, { data: reactionEvents, error: reactionsError }] = await Promise.all([
+    entriesQuery,
     supabaseAdmin.from("reaction_events").select("notebook_id, reaction, session_id").in("notebook_id", ids),
   ]);
+
+  if (entriesError) throw new Error(entriesError.message);
+  if (reactionsError) throw new Error(reactionsError.message);
 
   const firstEntryMap = new Map<string, string>();
   (entries || []).forEach((row: { notebook_id: string; content: string }) => {
@@ -99,21 +139,23 @@ export const listSharedStories = createServerFn({ method: "GET" }).handler(async
     }
   });
 
-  return stories.map((s) => {
+  const notebookStories = stories.map((s) => {
     const counts = countsMap.get(s.id);
     const myReactions = reactedMap.get(s.id);
     return {
       id: s.id,
+      notebookId: s.id,
+      kind: "notebooks" as const,
       title: s.title,
       color: s.color,
       topics: s.topics || [],
       share_as: s.share_as,
       author: s.share_as === "nickname" ? nicknameMap.get(s.owner_id) || "Anonymous" : "Anonymous",
       created_at: s.created_at,
-      shared_at: [s.shared_at, ...(entries ?? []).filter((page) => page.notebook_id === s.id).map((page) => page.shared_at)].reduce<string | null>((latest, d) => (d && (!latest || d > latest) ? d : latest), null),
+      shared_at: s.shared_at,
       preview: firstEntryMap.get(s.id) || "",
       trigger_warnings: [...new Set([...(s.trigger_warnings ?? []), ...(entries ?? []).filter((page) => page.notebook_id === s.id).flatMap((page) => page.trigger_warnings ?? [])])],
-      pages: orderPages((entries ?? []).filter((page) => page.notebook_id === s.id)).map((page) => ({ id: page.id, content: page.content, pinned_at: page.pinned_at, trigger_warnings: page.trigger_warnings })),
+      pages: orderPages((entries ?? []).filter((page) => page.notebook_id === s.id)).map((page) => ({ id: page.id, content: page.content, pinned_at: page.pinned_at, trigger_warnings: page.trigger_warnings, shared_at: page.shared_at, created_at: page.created_at, share_as: page.share_as })),
       reactions: REACTIONS.map((r) => ({
         ...r,
         count: counts?.get(r.key) || 0,
@@ -121,6 +163,13 @@ export const listSharedStories = createServerFn({ method: "GET" }).handler(async
       })),
     };
   });
+  if (data.board === "notebooks") return { stories: notebookStories, total };
+  const mapped = notebookStories.flatMap((story) => story.pages.map((page) =>
+    pageBoardStory({ ...story, trigger_warnings: stories.find((s) => s.id === story.id)?.trigger_warnings ?? [] }, page, nicknameMap.get(stories.find((s) => s.id === story.id)?.owner_id ?? "") ?? "Anonymous"),
+  ));
+  // Preserve the database's global page ordering, independently of notebook pinning.
+  const byId = new Map(mapped.map((story) => [story.id, story]));
+  return { stories: pageIds.flatMap((id) => { const story = byId.get(id); return story ? [story] : []; }), total };
 });
 
 export const getSharedStory = createServerFn({ method: "GET" })

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import { boardTopics, browseStories, storyDate } from "./board-browse";
+import { boardTopics, browseStories, storyDate, boardBrowseOptions, validateBoardSearch, BOARD_PAGE_SIZE, pageBoardStory } from "./board-browse";
 
 const stories = [
   { id: "older", topics: ["Healing"], shared_at: "2026-11-01T12:00:00Z", created_at: "2026-10-01T12:00:00Z" },
@@ -25,4 +25,23 @@ test("topic filters match any selected interest and clearing restores all storie
   assert.ok(boardTopics(stories).includes("Healing"));
   assert.ok(boardTopics([]).includes("Financial abuse"));
   assert.equal(boardTopics(stories).filter((topic) => topic === "Safety").length, 1);
+});
+test("boards use safe defaults and bound screens without losing selected topics", () => {
+  assert.deepEqual(boardBrowseOptions(validateBoardSearch({ board: "notebooks", topics: ["Sexual abuse"], sort: "oldest", page: 2 })), { board: "notebooks", topics: ["Sexual abuse"], sort: "oldest", page: 2 });
+  assert.deepEqual(boardBrowseOptions(validateBoardSearch({ board: "wrong", topics: [5], page: -3 })), { board: "pages", topics: [], sort: "newest", page: 1 });
+  assert.equal(BOARD_PAGE_SIZE, 12);
+});
+
+test("a page card uses its own identity, credit and posting date and preserves warnings", () => {
+  const page = { id: "page", content: "Shared page", pinned_at: null, share_as: "anonymous", shared_at: "2026-12-27T07:40:00Z", created_at: "2026-11-01T00:00:00Z", trigger_warnings: ["Threats"] };
+  const notebook = { id: "notebook", title: "Notebook", author: "Nickname", trigger_warnings: ["Physical violence"], pages: [page] };
+  const card = pageBoardStory(notebook, page, "Nickname");
+  assert.equal(card.id, "page");
+  assert.equal(card.notebookId, "notebook");
+  assert.equal(card.kind, "pages");
+  assert.equal(card.author, "Anonymous");
+  assert.equal(card.shared_at, page.shared_at);
+  assert.deepEqual(card.trigger_warnings, ["Physical violence", "Threats"]);
+  assert.equal(card.pages.length, 1);
+  assert.equal(pageBoardStory(notebook, { ...page, share_as: "nickname" }, "Nickname").author, "Nickname");
 });

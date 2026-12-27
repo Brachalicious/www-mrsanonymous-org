@@ -1,5 +1,9 @@
 # Roadmap — pre-production full test
 
+## Separate community boards
+- [x] Separate Pages and Notebooks with preserved warning/anonymous protections, database topic filtering, posting-date sorting, refresh and 12-post screens.
+- [x] Desktop and phone-sized browser checks: latest shared notebook/page present, reveal/blur, topic/reload, oldest/newest ordering, empty filter/clear, refresh and Tell Your Story boards. Independent review found no high/critical issues; native Play app not exercised.
+
 ## Launch protection and all-country verification
 - [x] Keep privacy-mode internal links in the router (replace history without a full-document departure); relock only on hidden screen, page departure or sign-out, not visible focus changes. Verified repeated Resources/Tools clicks, unchanged history length, simulated background/return and sign-out lock signals on desktop and Android WebView-sized visits; all 223 tests pass. Real Android Home/recent-apps and authenticated sign-out were not exercised.
 - [x] Relock Calculator synchronously on hidden screen and page departure; returning remains locked until passcode entry. Browser verified simulated departure/return and repeated unlock on home and Resources at desktop/phone sizes; 220 tests pass. Shared root covers every route, including agreement and legal pages. Full-document departures also lock; native phone background notifications and recent-app snapshots remain unverified.
