@@ -430,23 +430,23 @@ export function EmergencyWidget() {
 
   async function latestReportText() {
     try {
-      const entries = (await listJournalEntries()) as {
-        fields: Record<string, string>;
-        attachments: { name: string; type?: string; size?: number }[] | null;
-        audio_path: string | null;
-        created_at: string;
-      }[];
+      const entries = await listJournalEntries();
       const e = entries?.[0];
       if (!e) return null;
-      const fieldDefs = Object.keys(e.fields ?? {}).map((k) => ({
+      const fields = Object.fromEntries(Object.entries(e.fields ?? {}).filter((pair): pair is [string, string] => typeof pair[1] === "string"));
+      const attachments = Array.isArray(e.attachments) ? e.attachments.flatMap((attachment) => {
+        if (!attachment || typeof attachment !== "object" || Array.isArray(attachment) || typeof attachment["name"] !== "string") return [];
+        return [{ name: attachment["name"], ...(typeof attachment["type"] === "string" ? { type: attachment["type"] } : {}), ...(typeof attachment["size"] === "number" ? { size: attachment["size"] } : {}) }];
+      }) : [];
+      const fieldDefs = Object.keys(fields).map((k) => ({
         key: k,
         label: REPORT_LABELS[k] ?? k,
       }));
       return buildReportText({
-        fields: e.fields ?? {},
+        fields,
         fieldDefs,
         createdAt: e.created_at,
-        attachments: e.attachments ?? [],
+        attachments,
         hasAudio: Boolean(e.audio_path),
         includeEmptyFields: false,
       });

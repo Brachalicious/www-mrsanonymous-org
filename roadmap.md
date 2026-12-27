@@ -1,7 +1,7 @@
 # Roadmap — pre-production full test
 
 ## Undo sharing and Board organization
-- [ ] User confirmed all accounts: unshare all currently public notebooks and pages without deleting private copies, then verify both boards are empty.
+- [x] Removed all four public notebook listings only; retained all four shared pages and all 27 private notebooks / 23 pages. Phone/desktop checks verified empty Notebooks, four Pages and topic filtering. Independent page visibility requires publishing to reach the live site; native app not exercised.
 - [x] Move pushpins and notebook clips outside clipped paper/cover surfaces and space post rows. Desktop/phone browser checks passed for full board pins, reveal/blur, topic filtering and no horizontal overflow; private notebook cover was not exercised signed in.
 
 ## Separate community boards

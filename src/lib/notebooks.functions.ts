@@ -186,7 +186,7 @@ export const shareNotebook = createServerFn({ method: "POST" })
       shared: data.shared,
       share_as: data.shared ? data.shareAs : "anonymous",
       shared_at: data.shared ? new Date().toISOString() : null,
-      topics: data.shared ? normalizeTopics(data.topics) : [],
+      ...(data.shared ? { topics: normalizeTopics(data.topics) } : {}),
       trigger_warnings: data.triggerWarnings,
     };
     const { data: updated, error } = await context.supabase
@@ -299,16 +299,7 @@ export const shareEntry = createServerFn({ method: "POST" })
       .select()
       .single();
     if (error) throw new Error(error.message);
-    // Only a newly shared page becomes a new board post. Warning edits on an
-    // existing post must not change its notebook credit or posting date.
-    if (data.shared && sharing.isNewPost && updated?.notebook_id) {
-      const { error: parentError } = await context.supabase
-        .from("notebooks")
-        .update({ shared: true, share_as: data.shareAs, shared_at: now })
-        .eq("id", updated.notebook_id)
-        .eq("owner_id", context.userId);
-      if (parentError) throw new Error(parentError.message);
-    }
+    // A page is its own post and must never opt its notebook into public sharing.
     return updated;
   });
 

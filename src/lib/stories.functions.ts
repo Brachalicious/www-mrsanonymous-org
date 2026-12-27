@@ -3,7 +3,7 @@ import { z } from "zod";
 import { getCookie, setCookie } from "@tanstack/react-start/server";
 import type { Database } from "@/integrations/supabase/types";
 import { orderPages } from "./board-options";
-import { BOARD_PAGE_SIZE, pageBoardStory } from "./board-browse";
+import { BOARD_PAGE_SIZE, pageBoardStory, notebookBoardVisibility } from "./board-browse";
 
 const REACTIONS = [
   { key: "strong", label: "Strong", emoji: "🌿" },
@@ -65,10 +65,10 @@ export const listSharedStories = createServerFn({ method: "GET" })
   let total = 0;
 
   if (data.board === "pages") {
-    // The inner join prevents pages of hidden/unshared notebooks from escaping moderation.
+    // Pages are shared independently; hidden notebooks still suppress every page for moderation.
     let query = supabaseAdmin.from("entries")
       .select("id, notebook_id, notebooks!inner(id, shared, hidden, topics, owner_id)", { count: "exact" })
-      .eq("shared", true).eq("notebooks.shared", true).eq("notebooks.hidden", false);
+      .eq("shared", true).eq("notebooks.hidden", false);
     if (data.topics.length) query = query.overlaps("notebooks.topics", data.topics);
     if (blockedOwners.size) query = query.not("notebooks.owner_id", "in", `(${[...blockedOwners].join(",")})`);
     const { data: pages, error, count } = await query
@@ -83,7 +83,7 @@ export const listSharedStories = createServerFn({ method: "GET" })
   }
 
   let query = supabaseAdmin.from("notebooks").select("*", { count: "exact" })
-    .eq("shared", true).eq("hidden", false);
+    .match(notebookBoardVisibility(data.board));
   if (data.board === "pages") query = query.in("id", notebookIds);
   else {
     if (data.topics.length) query = query.overlaps("topics", data.topics);
@@ -146,6 +146,7 @@ export const listSharedStories = createServerFn({ method: "GET" })
       id: s.id,
       notebookId: s.id,
       kind: "notebooks" as const,
+      shared: s.shared,
       title: s.title,
       color: s.color,
       topics: s.topics || [],

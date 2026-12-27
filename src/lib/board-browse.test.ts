@@ -1,6 +1,16 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import { boardTopics, browseStories, storyDate, boardBrowseOptions, validateBoardSearch, BOARD_PAGE_SIZE, pageBoardStory } from "./board-browse";
+import { boardTopics, browseStories, storyDate, boardBrowseOptions, validateBoardSearch, BOARD_PAGE_SIZE, pageBoardStory, notebookBoardVisibility } from "./board-browse";
+
+test("removing notebook sharing leaves shared pages eligible but hidden notebooks stay excluded", () => {
+  const notebooks = [{ id: "removed-cover", shared: false, hidden: false }, { id: "public-cover", shared: true, hidden: false }, { id: "moderated", shared: true, hidden: true }];
+  const eligible = (board: "pages" | "notebooks") => notebooks.filter((notebook) => {
+    const visibility = notebookBoardVisibility(board);
+    return notebook.hidden === visibility.hidden && (visibility.shared === undefined || notebook.shared === visibility.shared);
+  }).map((notebook) => notebook.id);
+  assert.deepEqual(eligible("pages"), ["removed-cover", "public-cover"]);
+  assert.deepEqual(eligible("notebooks"), ["public-cover"]);
+});
 
 const stories = [
   { id: "older", topics: ["Healing"], shared_at: "2026-11-01T12:00:00Z", created_at: "2026-10-01T12:00:00Z" },
@@ -44,4 +54,5 @@ test("a page card uses its own identity, credit and posting date and preserves w
   assert.deepEqual(card.trigger_warnings, ["Physical violence", "Threats"]);
   assert.equal(card.pages.length, 1);
   assert.equal(pageBoardStory(notebook, { ...page, share_as: "nickname" }, "Nickname").author, "Nickname");
+  assert.equal(pageBoardStory({ ...notebook, shared: false, title: "Private notebook title" }, page, "Nickname").title, "Shared page");
 });

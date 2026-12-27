@@ -50,6 +50,13 @@
       "when": 1794779514526,
       "tag": "0006_create_phonebooks",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798363339185,
+      "tag": "0007_moderate_independently_shared_pages",
+      "breakpoints": true
     }
   ]
 }

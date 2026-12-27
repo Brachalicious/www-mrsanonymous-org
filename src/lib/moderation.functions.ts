@@ -99,9 +99,13 @@ export const listBoardPostsForAdmin = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: sharedPages, error: sharedPagesError } = await supabaseAdmin.from("entries")
+      .select("notebook_id").eq("shared", true);
+    if (sharedPagesError) throw new Error(sharedPagesError.message);
+    const pageNotebookIds = [...new Set((sharedPages ?? []).map((page) => page.notebook_id))];
     const { data: posts, error } = await supabaseAdmin.from("notebooks")
       .select("id, title, shared, hidden, shared_at, owner_id")
-      .or("shared.eq.true,hidden.eq.true")
+      .or(`shared.eq.true,hidden.eq.true${pageNotebookIds.length ? `,id.in.(${pageNotebookIds.join(",")})` : ""}`)
       .order("shared_at", { ascending: false });
     if (error) throw new Error(error.message);
     const ids = (posts ?? []).map((post) => post.id);
