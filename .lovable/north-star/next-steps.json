@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "run_id": "01a2c31d-206d-7e8f-9ebe-3a183753cdb1",
+  "refreshed_at": "2026-12-29T18:45:54.477564151Z",
+  "nudged_at": "2026-12-29T18:22:57.341Z",
+  "title": "Next steps to keep women and girls safe and supported",
+  "period": "Dec 22 – Dec 29, 2026",
+  "window": {
+    "from": "2026-12-22",
+    "to": "2026-12-29",
+    "visits": 212
+  },
+  "reports": [],
+  "steps": [
+    {
+      "id": "safety-plan-on-home-page",
+      "lane": "drop-off",
+      "title": "Put My Safety Plan on the home page",
+      "status": "open",
+      "why": "1 of 212 visits this week opened the safety plan, down from 12 of 275 the week before.",
+      "problem": "Almost no visitors reach the safety plan",
+      "cause": "The home page offers \"Tell Your Story\", \"Find Resources\" and \"📱 Download the App\", but the plan is a page deeper, inside the \"Emergency & Safety Tools\" card.",
+      "kind": "change",
+      "source": "user-behavior",
+      "target": {
+        "metric": "People who save their safety plan each month",
+        "window_days": 30
+      },
+      "cta": "Add the plan to home page",
+      "change": "Add a \"My Safety Plan\" button beside \"Tell Your Story\", so visitors start a plan in one tap.",
+      "message": "Add a \"My Safety Plan\" button to the home page next to \"Tell Your Story\". Only 1 of 212 visits this week opened the safety plan, which sits a page deeper behind the tools card. This is step safety-plan-on-home-page in .lovable/north-star/next-steps.json.",
+      "journey_step": "Safety plan page",
+      "context": "Visits Dec 22-29, 2026 (bots left out): 212 visits, 167 opened the home page, 4 opened /tools, 1 opened /safety-plan; the week of Dec 15-22: 12 of 275 visits opened /safety-plan. 196 of 212 visits opened only one page. The home page links the plan only through the \"Emergency & Safety Tools\" card body, which goes to /tools; the footer and the dashboard also link it. The plan needs no account and saves only on the device. Keep same-tab navigation (the site runs in an Android WebView app) and add the label to the interface translations, Hebrew included."
+    },
+    {
+      "id": "faster-home-page-on-phones",
+      "lane": "speed",
+      "title": "Make the home page load faster on phones",
+      "status": "open",
+      "why": "49 of 147 phone loads of the home page were rated slow, and 1 in 4 took over 6 seconds to show.",
+      "problem": "Phone visitors wait seconds for the home page to appear",
+      "cause": "The likely cause is a heavy first screen: a quarter of phone loads take over 6 seconds to show it, so people wait before they can tap anything.",
+      "kind": "change",
+      "source": "user-behavior",
+      "cta": "Speed up the home page",
+      "change": "Lighten the home page's first screen on phones, so its main buttons show in under 2.5 seconds.",
+      "message": "Make the home page load faster on phones: 49 of 147 phone loads this week were rated slow, and 1 in 4 took over 6 seconds to show. This is step faster-home-page-on-phones in .lovable/north-star/next-steps.json.",
+      "journey_step": "Home page",
+      "context": "Page speed for real visitors on phones, Dec 22-29, 2026, home page: largest content p75 6236 ms, 49 poor of 147 readings (marked slow); first content p75 5688 ms, 64 poor of 163; server response p75 1076 ms. All devices: largest content p75 3724 ms, 50 poor of 209. Every visit lands on the home page (167 of 212). A lead to check, not confirmed: the calculator cover hides the page until the app has loaded its scripts, which may delay the first paint; the cover must still show first on installed Calculator launches. Health area of the project review; check the poor share in the next 7 days."
+    },
+    {
+      "id": "show-shared-pages-in-topic-filters",
+      "lane": "polish",
+      "title": "Show shared pages when readers pick a topic",
+      "status": "open",
+      "problem": "Readers who filter the Board by topic miss pages shared alone",
+      "cause": "A page shared without its notebook has no topic, so it vanishes from the Pages board as soon as a reader picks a topic, such as \"Neglect\".",
+      "kind": "change",
+      "source": "project-monitoring",
+      "cta": "Fix the topic filter",
+      "change": "Let writers give a page they share its own topics, so it shows under the topics readers pick.",
+      "message": "Fix the Board's topic filter so pages shared on their own still show when a reader picks a topic. This is step show-shared-pages-in-topic-filters in .lovable/north-star/next-steps.json.",
+      "finding_id": "2a4f964e-9376-5d7c-a3ff-3f18e1ee7fd7",
+      "context": "Review finding 2a4f964e-9376-5d7c-a3ff-3f18e1ee7fd7 (medium), in src/lib/stories.functions.ts, src/lib/notebooks.functions.ts and src/components/StoriesBoard.tsx: the Pages board filters on the notebook's topics, so a page shared without its notebook drops out under any topic filter. Keep pages and notebooks shared independently (sharing a page must not share its notebook). 2 visits opened the Board Dec 22-29, 2026. Resolve the finding as fixed when done."
+    },
+    {
+      "id": "run-deep-security-scan",
+      "lane": "launch",
+      "title": "Run a deep security check of the app",
+      "status": "open",
+      "problem": "The app keeps private records but has never had a deep security check",
+      "cause": "People save notebooks, incident reports and phonebooks behind a nickname account. A deep check tests whether anyone could open what others saved.",
+      "kind": "change",
+      "source": "security-scan",
+      "cta": "Run a security check",
+      "change": "Run a deep security scan of sign-in and saved records, so any gap is closed before more people join.",
+      "message": "Run a deep security scan of the app: people keep private notebooks, incident reports and phonebooks in their accounts, and no deep scan has run yet. This is step run-deep-security-scan in .lovable/north-star/next-steps.json.",
+      "context": "Project facts on 2026-12-29: last deep security scan never. The app has nickname accounts, private notebooks, incident reports with media, a phonebook, an inbox and an admin area. Run the deep security scan, then list what it finds for the builder to pick fixes."
+    },
+    {
+      "id": "ask-shelter-directories-to-list-app",
+      "lane": "reach",
+      "title": "Ask domestic violence shelter directories to list the app",
+      "status": "open",
+      "why": "1 of 212 visits this week came from a search engine; 172 had no source and 39 came from the app's own address.",
+      "problem": "Almost no one finds the app who doesn't already know it",
+      "cause": "The likely cause is that no shelter or advocate list points to the app yet, so survivors who look for help there never come across it.",
+      "kind": "change",
+      "source": "growth",
+      "cta": "Draft the listing request",
+      "change": "Write a short page for advocates and shelters, then send it to two survivor app directories.",
+      "message": "Help me ask domestic violence shelter directories to list the app: write a short page for advocates and shelters and the note to send them. Only 1 of 212 visits this week came from a search engine. This is step ask-shelter-directories-to-list-app in .lovable/north-star/next-steps.json.",
+      "context": "Visit sources Dec 22-29, 2026: 172 of 212 direct, 39 from the app's own domain, 1 from a search engine. The plan skipped paid ads on purpose, since ads can expose survivors on shared devices. Use the marketing skill."
+    },
+    {
+      "id": "count-safety-plan-saves",
+      "lane": "measurement",
+      "title": "See how many people save their safety plan",
+      "status": "open",
+      "problem": "You can't see how many people save their safety plan yet",
+      "cause": "Plans are saved only on each person's own device, so nothing tells you when someone presses \"💾 Save my plan\".",
+      "kind": "instrumentation",
+      "source": "code",
+      "target": {
+        "metric": "People who save their safety plan each month",
+        "window_days": 30
+      },
+      "cta": "Count plan saves",
+      "change": "Count each press of \"💾 Save my plan\", with none of the answers, so you see saves each month.",
+      "message": "Let me see how many people save their safety plan each month: count each press of \"💾 Save my plan\" without sending any of the answers. This is step count-safety-plan-saves in .lovable/north-star/next-steps.json.",
+      "context": "The north star's count cannot be read today: the safety plan saves only to the browser's local storage and no custom events were recorded Dec 22-29, 2026. Add one event when Save succeeds with at least one answer, carrying no plan content (at most the number of answers). Use the user-app-events-instrumentation skill."
+    }
+  ]
+}
